@@ -1,7 +1,7 @@
 local _, ns = ...
 
 local L = ns.L
-local Desc, Spacer = ns.OptionsDesc, ns.OptionsSpacer
+local Kit = ns.OptionsKit
 
 --------------------------------------------------------------------------------
 -- Target Tracking Panel
@@ -21,9 +21,9 @@ function ns.BuildTargetTrackingOptions()
 		type = "group",
 		name = L["TARGET_TRACKING"],
 		args = {
-			descTargetTracking = Desc(L["OPTIONS_TARGET_TRACKING_DESCRIPTION"], 1),
-			spaceTargetTracking = Spacer(2),
-			enableTargetTracking = ns.OptionsFeatureSwitch("targetTracking", 3),
+			descTargetTracking = Kit.Desc(L["OPTIONS_TARGET_TRACKING_DESCRIPTION"], 1),
+			spaceTargetTracking = Kit.Spacer(2),
+			enableTargetTracking = Kit.FeatureSwitch("targetTracking", 3),
 		},
 	}
 end

@@ -42,7 +42,7 @@ L["FARM_PAUSED_RESTING"] = "En una ciudad o posada."
 L["FARM_PAUSED_NO_ABILITIES"] = "No hay Habilidades del Modo de recolección marcadas."
 L["FARM_PAUSED_NOT_LEARNED"] = "No conoces ninguna de tus Habilidades del Modo de recolección marcadas."
 L["FARM_PAUSED_CAT_FORM_NAMED"] = "El rastreo de %s solo alterna en %s."
-L["FARM_PAUSED_NO_STATES"] = "No hay Condiciones del Modo de recolección marcadas."
+L["FARM_PAUSED_NO_STATES"] = "No hay Condiciones de movimiento marcadas."
 L["FARM_PAUSED_NOT_MOUNTED"] = "No estás montado."
 L["FARM_PAUSED_NOT_TRAVEL"] = "No estás en una forma de viaje."
 L["FARM_PAUSED_NOT_ASPECT_NAMED"] = "No estás usando %s."
@@ -79,7 +79,6 @@ L["MENU_MORE_FEATURES"] = "Más funciones"
 L["MENU_MORE"] = "%d más"
 L["MENU_FEATURE_COUNT_ON"] = "%d activadas"
 L["MENU_FEATURE_COUNT_OFF"] = "%d desactivadas"
-L["MENU_SHORTCUT"] = "Atajo: clic derecho en el botón del minimapa."
 
 L["MENU_OPTIONS"] = "Opciones de Tracking Eye"
 
@@ -142,7 +141,7 @@ L["OPTIONS_COMMAND_DESCRIPTION"] = "Abre la Interfaz de Opciones de este complem
 -- Persistent Tracking
 
 L["OPTIONS_PERSISTENT_DESCRIPTION"] =
-	"No vuelvas a perder tu rastreo: regresa de inmediato cuando mueres, cambias de forma o cambias de zona."
+	"No vuelvas a perder tu rastreo. Regresa de inmediato cuando mueres, cambias de forma o cambias de zona."
 L["OPTIONS_ENABLE_PERSISTENT"] = "Habilitar Rastreo persistente"
 L["OPTIONS_ENABLE_PERSISTENT_DESCRIPTION"] =
 	"Espera a que salgas de combate, así nunca te cuesta un tiempo de reutilización global en plena pelea."
@@ -173,7 +172,7 @@ L["OPTIONS_ENABLE_FREE_DESCRIPTION"] =
 	"Su posición la comparten todos tus personajes y se mantiene tras recargar la interfaz o cambiar su escala."
 L["OPTIONS_ICON_SHAPE"] = "Forma del ícono"
 L["OPTIONS_ICON_SHAPE_DESCRIPTION"] =
-	"El círculo combina con el minimapa; el cuadrado encaja bien junto a las barras de acción."
+	"Círculo combina con el minimapa; Cuadrado encaja bien junto a los botones de acción."
 L["OPTIONS_SHAPE_CIRCLE"] = "Círculo"
 L["OPTIONS_SHAPE_SQUARE"] = "Cuadrado"
 L["OPTIONS_ICON_SCALE"] = "Tamaño del ícono"
@@ -189,19 +188,43 @@ L["OPTIONS_FARM_MODE_DESCRIPTION"] =
 	"Hierbas y minerales en el mismo minimapa. El Modo de recolección alterna tus habilidades de rastreo mientras viajas, para que no se te escape ningún nodo."
 L["OPTIONS_ENABLE_FARM"] = "Habilitar Modo de recolección"
 L["OPTIONS_ENABLE_FARM_DESCRIPTION"] =
-	"Se pausa solo en combate, en ciudades, en instancias y durante los vuelos. El Estado del Modo de recolección, en el menú del minimapa, te dice el motivo."
+	"Se pausa solo en combate, en ciudades y en instancias, salvo que lo permitas en Condiciones de seguridad. El Estado del Modo de recolección, en el menú del minimapa, te dice el motivo."
 L["OPTIONS_SILENCE_TRACKING_SOUNDS"] = "Silenciar sonidos al lanzar habilidades de rastreo"
 L["OPTIONS_SILENCE_TRACKING_SOUNDS_DESCRIPTION"] =
 	"Solo se silencian los cambios del propio Modo de recolección. El rastreo que eliges tú sigue sonando."
 L["OPTIONS_ZOOM_MINIMAP_OUT"] = "Alejar el minimapa"
 L["OPTIONS_ZOOM_MINIMAP_OUT_DESCRIPTION"] =
 	"Con el zoom al mínimo, el minimapa muestra los nodos rastreados desde mucho más lejos."
-L["OPTIONS_FARM_PAUSE_WINDOWS"] = "Pausar con una ventana abierta"
-L["OPTIONS_FARM_PAUSE_WINDOWS_DESCRIPTION"] =
-	"Desactívalo para seguir alternando con el mapa del mundo u otra ventana abierta, por ejemplo en un segundo monitor."
-L["OPTIONS_FARM_CONDITIONS"] = "Condiciones del Modo de recolección"
-L["OPTIONS_FARM_CONDITIONS_DESCRIPTION"] =
-	"Recolecta a tu manera: montado, a pie o en la forma de viaje de tu clase. El Modo de recolección alterna en cualquier estado que marques."
+L["OPTIONS_FARM_ALLOW_WINDOWS"] = "Con una ventana abierta"
+L["OPTIONS_FARM_ALLOW_WINDOWS_DESCRIPTION"] =
+	"Actívalo para seguir alternando con el mapa del mundo u otra ventana abierta, por ejemplo en un segundo monitor."
+L["OPTIONS_FARM_ALLOW_RESTING"] = "En ciudades y posadas"
+L["OPTIONS_FARM_ALLOW_RESTING_DESCRIPTION"] =
+	"En ciudades y posadas no hay nada que recolectar. Actívalo para seguir alternando ahí de todos modos."
+L["OPTIONS_FARM_ALLOW_DUNGEONS"] = "En calabozos y bandas"
+L["OPTIONS_FARM_ALLOW_DUNGEONS_DESCRIPTION"] =
+	"Actívalo para seguir alternando en calabozos y bandas, por ejemplo al minar en las Profundidades de Roca Negra. El Tranvía Subterráneo también cuenta."
+L["OPTIONS_FARM_ALLOW_BATTLEGROUNDS"] = "En campos de batalla y arenas"
+L["OPTIONS_FARM_ALLOW_BATTLEGROUNDS_DESCRIPTION"] =
+	"Actívalo para seguir alternando en campos de batalla, por ejemplo para hierbas y menas en el Valle de Alterac."
+L["OPTIONS_FARM_ALLOW_COMBAT"] = "En combate"
+L["OPTIONS_FARM_ALLOW_COMBAT_DESCRIPTION"] =
+	"Cada cambio cuesta un tiempo de reutilización global. Actívalo para seguir alternando en plena pelea."
+L["OPTIONS_FARM_ALLOW_STANDING_STILL"] = "Al estar quieto"
+L["OPTIONS_FARM_ALLOW_STANDING_STILL_DESCRIPTION"] =
+	"Estar quieto es cuando comes, bebes, recolectas o lees. Actívalo para seguir alternando igualmente; si estás sentado, un hechizo te levanta."
+L["OPTIONS_FARM_ALLOW_TARGET"] = "Con un enemigo como objetivo"
+L["OPTIONS_FARM_ALLOW_TARGET_DESCRIPTION"] =
+	"Detiene el ciclo mientras evalúas una pelea. Actívalo para seguir alternando con un enemigo como objetivo."
+L["OPTIONS_FARM_ALLOW_TOOLTIP"] = "Al leer una descripción"
+L["OPTIONS_FARM_ALLOW_TOOLTIP_DESCRIPTION"] =
+	"Detiene el ciclo mientras pasas el cursor sobre algo, para que ningún hechizo salte a mitad de lectura. Actívalo para seguir alternando."
+L["OPTIONS_FARM_MOVEMENT_CONDITIONS"] = "Condiciones de movimiento"
+L["OPTIONS_FARM_MOVEMENT_CONDITIONS_DESCRIPTION"] =
+	"Recolecta a tu manera, ya sea montado, a pie o en la forma de viaje de tu clase. El Modo de recolección alterna en cualquier estado que marques."
+L["OPTIONS_FARM_SAFETY_CONDITIONS"] = "Condiciones de seguridad"
+L["OPTIONS_FARM_SAFETY_CONDITIONS_DESCRIPTION"] =
+	"El Modo de recolección se pausa solo en cada uno de estos. Activa uno para seguir alternando allí."
 L["OPTIONS_FARM_MOUNTED"] = "Montado"
 L["OPTIONS_FARM_MOUNTED_DESCRIPTION"] = "Desmonta junto a un nodo y el ciclo espera mientras recolectas."
 L["OPTIONS_FARM_NOT_MOUNTED"] = "No montado"
@@ -217,7 +240,6 @@ L["OPTIONS_FARM_GHOST_WOLF_DESCRIPTION"] = "Ideal para rutas de recolección ant
 L["OPTIONS_CYCLE_SPEED"] = "Velocidad del ciclo"
 L["OPTIONS_CYCLE_SPEED_DESCRIPTION"] =
 	"Cada cambio cuesta un tiempo de reutilización global, así que un ciclo más lento choca menos con tus propios hechizos."
-L["OPTIONS_CYCLE_EVERY"] = "Alternar cada %s segundos"
 L["OPTIONS_FARM_ABILITIES"] = "Habilidades del Modo de recolección"
 L["TAB_FARM_ABILITIES"] = "Habilidades"
 L["OPTIONS_FARM_ABILITIES_DESCRIPTION"] =
@@ -281,10 +303,10 @@ L["OPTIONS_ENABLE_COME_AND_GET_IT_DESCRIPTION"] =
 	"Se queda en silencio en combate y en instancias, así que el chat nunca te quita el teclado en plena pelea."
 L["OPTIONS_OUTPUT_NAME"] = "Salida predeterminada"
 L["OPTIONS_OUTPUT_DESCRIPTION"] = "Hermandad llega a todos los miembros conectados, sin importar su capa ni su zona."
-L["OPTIONS_OUTPUT_NOTE"] = "Nota: %s solo llega a los jugadores de tu capa."
+L["OPTIONS_OUTPUT_NOTE"] = "%s solo llega a los jugadores de tu capa."
 L["OPTIONS_OUTPUT_CHANNEL1"] = "Local (/1)"
 L["SAMPLE_EXAMPLE"] = "Ejemplo"
-L["SAMPLE_LOADING_ITEM"] = "Cargando ID: %d"
+L["LOADING_ITEM"] = "Cargando ID: %d"
 
 --------------------------------------------------------------------------------
 -- Feedback & Support

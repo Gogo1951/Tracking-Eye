@@ -44,22 +44,23 @@ L["FARM_PAUSED_RESTING"] = "В городе или таверне."
 L["FARM_PAUSED_NO_ABILITIES"] = "Не отмечено ни одной способности Режима фарма."
 L["FARM_PAUSED_NOT_LEARNED"] =
 	"Вы не знаете ни одной из отмеченных способностей Режима фарма."
-L["FARM_PAUSED_CAT_FORM_NAMED"] = "%s: для переключения отслеживания требуется %s."
-L["FARM_PAUSED_NO_STATES"] = "Не отмечено ни одного Условия Режима фарма."
+L["FARM_PAUSED_CAT_FORM_NAMED"] =
+	"Отслеживание класса %s переключается, только когда активен %s."
+L["FARM_PAUSED_NO_STATES"] = "Не отмечено ни одного из Условий передвижения."
 L["FARM_PAUSED_NOT_MOUNTED"] = "Вы не верхом."
 L["FARM_PAUSED_NOT_TRAVEL"] = "Вы не в походном облике."
 L["FARM_PAUSED_NOT_ASPECT_NAMED"] = "%s не используется."
-L["FARM_PAUSED_NOT_GHOST_WOLF_NAMED"] = "Вы не в облике: %s."
+L["FARM_PAUSED_NOT_GHOST_WOLF_NAMED"] = "%s не активен."
 L["FARM_PAUSED_NOT_MOUNTED_TRAVEL"] = "Вы не верхом и не в походном облике."
 L["FARM_PAUSED_NOT_MOUNTED_ASPECT_NAMED"] = "Вы не верхом, и %s не используется."
-L["FARM_PAUSED_NOT_MOUNTED_GHOST_WOLF_NAMED"] = "Вы не верхом и не в облике: %s."
+L["FARM_PAUSED_NOT_MOUNTED_GHOST_WOLF_NAMED"] = "Вы не верхом, и %s не активен."
 L["FARM_PAUSED_MOUNTED_OFF"] = "Режим фарма не настроен на работу верхом."
 L["FARM_PAUSED_TRAVEL_OFF"] =
 	"Режим фарма не настроен на работу в походных обликах."
 L["FARM_PAUSED_ASPECT_OFF_NAMED"] =
 	"Режим фарма не настроен на работу, когда используется %s."
 L["FARM_PAUSED_GHOST_WOLF_OFF_NAMED"] =
-	"Режим фарма не настроен на работу в облике: %s."
+	"Режим фарма не настроен на работу, когда активен %s."
 L["FARM_PAUSED_COMBAT"] = "В бою."
 L["FARM_PAUSED_CASTING"] = "Идет применение заклинания."
 L["FARM_PAUSED_STEALTHED"] = "В незаметности."
@@ -87,7 +88,6 @@ L["MENU_MORE_FEATURES"] = "Другие функции"
 L["MENU_MORE"] = "Еще: %d"
 L["MENU_FEATURE_COUNT_ON"] = "Вкл.: %d"
 L["MENU_FEATURE_COUNT_OFF"] = "Выкл.: %d"
-L["MENU_SHORTCUT"] = "Быстрый вызов: ПКМ по кнопке у мини-карты."
 
 L["MENU_OPTIONS"] = "Настройки Tracking Eye"
 
@@ -153,7 +153,7 @@ L["OPTIONS_COMMAND_DESCRIPTION"] = "Открывает интерфейс нас
 -- Persistent Tracking
 
 L["OPTIONS_PERSISTENT_DESCRIPTION"] =
-	"Больше никогда не теряйте отслеживание: оно сразу возвращается после смерти, смены облика или перехода в другую зону."
+	"Больше никогда не теряйте отслеживание. Оно сразу возвращается после смерти, смены облика или перехода в другую зону."
 L["OPTIONS_ENABLE_PERSISTENT"] = "Включить Постоянное отслеживание"
 L["OPTIONS_ENABLE_PERSISTENT_DESCRIPTION"] =
 	"Ждет, пока вы выйдете из боя, поэтому никогда не тратит глобальное время восстановления посреди схватки."
@@ -185,7 +185,7 @@ L["OPTIONS_ENABLE_FREE_DESCRIPTION"] =
 	"Его место общее для всех ваших персонажей и сохраняется после перезагрузки интерфейса и смены его масштаба."
 L["OPTIONS_ICON_SHAPE"] = "Форма значка"
 L["OPTIONS_ICON_SHAPE_DESCRIPTION"] =
-	"Круг сочетается с мини-картой, квадрат аккуратно встает рядом с панелями команд."
+	"Круг сочетается с мини-картой, Квадрат аккуратно встает рядом с кнопками панели команд."
 L["OPTIONS_SHAPE_CIRCLE"] = "Круг"
 L["OPTIONS_SHAPE_SQUARE"] = "Квадрат"
 L["OPTIONS_ICON_SCALE"] = "Размер значка"
@@ -202,7 +202,7 @@ L["OPTIONS_FARM_MODE_DESCRIPTION"] =
 	"Травы и руда на одной мини-карте. Режим фарма переключает способности отслеживания в пути, чтобы ни один ресурс не ускользнул от вас."
 L["OPTIONS_ENABLE_FARM"] = "Включить Режим фарма"
 L["OPTIONS_ENABLE_FARM_DESCRIPTION"] =
-	"Сам встает на паузу в бою, в городах, подземельях и во время полетов. Причину показывает Состояние Режима фарма в меню у мини-карты."
+	"Сам встает на паузу в бою, в городах и подземельях, если вы не разрешите это в разделе Условия безопасности. Причину показывает Состояние Режима фарма в меню у мини-карты."
 L["OPTIONS_SILENCE_TRACKING_SOUNDS"] =
 	"Заглушить звуки применения способностей отслеживания"
 L["OPTIONS_SILENCE_TRACKING_SOUNDS_DESCRIPTION"] =
@@ -210,12 +210,36 @@ L["OPTIONS_SILENCE_TRACKING_SOUNDS_DESCRIPTION"] =
 L["OPTIONS_ZOOM_MINIMAP_OUT"] = "Отдалить мини-карту"
 L["OPTIONS_ZOOM_MINIMAP_OUT_DESCRIPTION"] =
 	"При максимальном отдалении мини-карта показывает отслеживаемые ресурсы с гораздо большего расстояния."
-L["OPTIONS_FARM_PAUSE_WINDOWS"] = "Пауза при открытом окне"
-L["OPTIONS_FARM_PAUSE_WINDOWS_DESCRIPTION"] =
-	"Выключите, чтобы чередование продолжалось при открытой карте мира или другом окне, например на втором мониторе."
-L["OPTIONS_FARM_CONDITIONS"] = "Условия Режима фарма"
-L["OPTIONS_FARM_CONDITIONS_DESCRIPTION"] =
-	"Фармите как удобно: верхом, пешком или в походном облике вашего класса. Режим фарма работает в любом отмеченном состоянии."
+L["OPTIONS_FARM_ALLOW_WINDOWS"] = "При открытом окне"
+L["OPTIONS_FARM_ALLOW_WINDOWS_DESCRIPTION"] =
+	"Включите, чтобы чередование продолжалось при открытой карте мира или другом окне, например на втором мониторе."
+L["OPTIONS_FARM_ALLOW_RESTING"] = "В городах и тавернах"
+L["OPTIONS_FARM_ALLOW_RESTING_DESCRIPTION"] =
+	"В городах и тавернах нечего собирать. Включите, чтобы чередование все равно продолжалось."
+L["OPTIONS_FARM_ALLOW_DUNGEONS"] = "В подземельях и рейдах"
+L["OPTIONS_FARM_ALLOW_DUNGEONS_DESCRIPTION"] =
+	"Включите, чтобы чередование продолжалось в подземельях и рейдах, например при добыче руды в Глубинах Черной горы. Подземный поезд тоже считается."
+L["OPTIONS_FARM_ALLOW_BATTLEGROUNDS"] = "На полях боя и аренах"
+L["OPTIONS_FARM_ALLOW_BATTLEGROUNDS_DESCRIPTION"] =
+	"Включите, чтобы чередование продолжалось на полях боя, например ради трав и руды в Альтеракской долине."
+L["OPTIONS_FARM_ALLOW_COMBAT"] = "В бою"
+L["OPTIONS_FARM_ALLOW_COMBAT_DESCRIPTION"] =
+	"Каждое переключение тратит глобальное время восстановления. Включите, чтобы чередование продолжалось и в бою."
+L["OPTIONS_FARM_ALLOW_STANDING_STILL"] = "Когда стоите на месте"
+L["OPTIONS_FARM_ALLOW_STANDING_STILL_DESCRIPTION"] =
+	"На месте вы обычно едите, пьете, собираете или читаете. Включите, чтобы чередование все равно продолжалось; если вы сидите, заклинание поднимет вас."
+L["OPTIONS_FARM_ALLOW_TARGET"] = "Когда в цели враг"
+L["OPTIONS_FARM_ALLOW_TARGET_DESCRIPTION"] =
+	"Придерживает цикл, пока вы оцениваете бой. Включите, чтобы чередование продолжалось с врагом в цели."
+L["OPTIONS_FARM_ALLOW_TOOLTIP"] = "Когда читаете подсказку"
+L["OPTIONS_FARM_ALLOW_TOOLTIP_DESCRIPTION"] =
+	"Придерживает цикл, пока вы наводите курсор на что-то, чтобы заклинание не сработало посреди чтения. Включите, чтобы чередование продолжалось."
+L["OPTIONS_FARM_MOVEMENT_CONDITIONS"] = "Условия передвижения"
+L["OPTIONS_FARM_MOVEMENT_CONDITIONS_DESCRIPTION"] =
+	"Фармите как удобно, будь то верхом, пешком или в походном облике вашего класса. Режим фарма работает в любом отмеченном состоянии."
+L["OPTIONS_FARM_SAFETY_CONDITIONS"] = "Условия безопасности"
+L["OPTIONS_FARM_SAFETY_CONDITIONS_DESCRIPTION"] =
+	"Режим фарма сам приостанавливается в каждом из этих случаев. Включите пункт, чтобы продолжать смену там."
 L["OPTIONS_FARM_MOUNTED"] = "Верхом"
 L["OPTIONS_FARM_MOUNTED_DESCRIPTION"] =
 	"Спешьтесь у ресурса, и цикл подождет, пока вы собираете."
@@ -235,7 +259,6 @@ L["OPTIONS_FARM_GHOST_WOLF_DESCRIPTION"] =
 L["OPTIONS_CYCLE_SPEED"] = "Скорость цикла"
 L["OPTIONS_CYCLE_SPEED_DESCRIPTION"] =
 	"Каждое переключение тратит глобальное время восстановления, поэтому медленный цикл меньше мешает вашим заклинаниям."
-L["OPTIONS_CYCLE_EVERY"] = "Переключать каждые %s сек."
 L["OPTIONS_FARM_ABILITIES"] = "Способности Режима фарма"
 L["TAB_FARM_ABILITIES"] = "Способности"
 L["OPTIONS_FARM_ABILITIES_DESCRIPTION"] =
@@ -244,7 +267,7 @@ L["OPTIONS_FEATURE_OFF_STATUS"] =
 	'%s выключен, поэтому эти настройки не используются. Его переключатель находится на странице "%s".'
 L["OPTIONS_FARM_GROUP_GENERAL"] = "Профессии и расовые способности"
 L["OPTIONS_FARM_CAT_FORM_NOTE_NAMED"] =
-	"Переключается только в облике: %s. Он относится к условию Пешком."
+	"Переключается, только когда активен %s, а это относится к условию Пешком."
 L["OPTIONS_FARM_PERSISTENT"] = "Включать способность постоянного отслеживания"
 L["OPTIONS_FARM_PERSISTENT_DESCRIPTION"] =
 	"Никогда не появляется дважды, даже если отмечена и ниже. Автоматическое отслеживание цели подставляет вместо нее вид вашей цели."
@@ -301,11 +324,10 @@ L["OPTIONS_ENABLE_COME_AND_GET_IT_DESCRIPTION"] =
 L["OPTIONS_OUTPUT_NAME"] = "Вывод по умолчанию"
 L["OPTIONS_OUTPUT_DESCRIPTION"] =
 	"Гильдия доходит до всех согильдийцев в сети, на любом слое и в любой зоне."
-L["OPTIONS_OUTPUT_NOTE"] =
-	"Примечание: %s доходит только до игроков на вашем слое."
+L["OPTIONS_OUTPUT_NOTE"] = "%s доходит только до игроков на вашем слое."
 L["OPTIONS_OUTPUT_CHANNEL1"] = "Локальный (/1)"
 L["SAMPLE_EXAMPLE"] = "Пример"
-L["SAMPLE_LOADING_ITEM"] = "Загрузка ID: %d"
+L["LOADING_ITEM"] = "Загрузка ID: %d"
 
 --------------------------------------------------------------------------------
 -- Feedback & Support

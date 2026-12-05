@@ -51,6 +51,20 @@ ns.DATABASE_DEFAULTS = {
 		muteCycleSound = true,
 		-- On by default: a window open over the world means the player is reading or trading, not farming.
 		farmPauseForWindows = true,
+		-- On by default: cities and inns have nothing to gather.
+		farmPauseResting = true,
+		-- On by default: dungeons, raids and the Deeprun Tram are rarely gathering runs.
+		farmPauseDungeons = true,
+		-- On by default: battlegrounds and arenas are for fighting, not gathering.
+		farmPauseBattlegrounds = true,
+		-- On by default: each switch costs a global cooldown mid-fight.
+		farmPauseCombat = true,
+		-- On by default: standing still is when a player eats, drinks, gathers or reads.
+		farmPauseStandingStill = true,
+		-- On by default: a player sizing up a fight wants their global cooldown.
+		farmPauseTarget = true,
+		-- On by default: a cast never fires while the player reads a tooltip.
+		farmPauseTooltip = true,
 	},
 	global = {
 		minimap = {},

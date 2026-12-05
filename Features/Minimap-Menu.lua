@@ -44,7 +44,7 @@ Kit.SetText({
 	moreFeatures = L["MENU_MORE_FEATURES"],
 	featuresOn = L["MENU_FEATURE_COUNT_ON"],
 	featuresOff = L["MENU_FEATURE_COUNT_OFF"],
-	shortcut = L["MENU_SHORTCUT"],
+	clicks = { RightButton = L["MENU_CLICK_RIGHT"] },
 })
 
 --------------------------------------------------------------------------------
@@ -152,6 +152,105 @@ end
 local FLYOUTS = {}
 
 --[[
+    A counted row's right side: "8 Off | 2 On", the Off count gray, a white bar
+    with a space either side, the On count green. All on reads "8 On" alone, all
+    off "8 Off" alone. "||" is how a WoW string shows one literal bar.
+]]
+local function CountText(on, total)
+	local onText = Kit.Color("ON", L["MENU_FEATURE_COUNT_ON"]:format(on))
+	local offText = Kit.Color("MUTED", L["MENU_FEATURE_COUNT_OFF"]:format(total - on))
+	if on == total and total > 0 then
+		return onText
+	elseif on == 0 then
+		return offText
+	end
+	return offText .. " " .. Kit.Color("TEXT", "||") .. " " .. onText
+end
+
+--[[
+    Safety Conditionals' pause switches, in menu order, each a
+    profile field and the locale key of its caption (its description adds
+    _DESCRIPTION). The fields save whether Farm Mode pauses there, so each switch
+    shows the opposite: On means Farm Mode keeps cycling there, Off means it pauses.
+]]
+local FARM_PAUSES = {
+	{ field = "farmPauseResting", name = "OPTIONS_FARM_ALLOW_RESTING" },
+	{ field = "farmPauseDungeons", name = "OPTIONS_FARM_ALLOW_DUNGEONS" },
+	{ field = "farmPauseBattlegrounds", name = "OPTIONS_FARM_ALLOW_BATTLEGROUNDS" },
+	{ field = "farmPauseCombat", name = "OPTIONS_FARM_ALLOW_COMBAT" },
+	{ field = "farmPauseTarget", name = "OPTIONS_FARM_ALLOW_TARGET" },
+	{ field = "farmPauseTooltip", name = "OPTIONS_FARM_ALLOW_TOOLTIP" },
+	{ field = "farmPauseForWindows", name = "OPTIONS_FARM_ALLOW_WINDOWS" },
+}
+
+-- Movement Conditionals' switches. A class's travel state shows only to a character who knows a spell for it; the options page lists them all.
+local function MovementRows(profile)
+	local rows = {}
+	local function Condition(field, name, desc, movementState)
+		if movementState == nil or ns.KnowsMovementState(movementState) then
+			rows[#rows + 1] = Kit.Toggle(profile, field, name, desc, ns.InvalidatePlayerStates)
+		end
+	end
+	Condition("farmMounted", L["OPTIONS_FARM_MOUNTED"], L["OPTIONS_FARM_MOUNTED_DESCRIPTION"])
+	Condition("farmNotMounted", L["OPTIONS_FARM_NOT_MOUNTED"], L["OPTIONS_FARM_NOT_MOUNTED_DESCRIPTION"])
+	Condition(
+		"farmTravelForms",
+		L["OPTIONS_FARM_TRAVEL_FORMS_NAMED"]:format(ns.GetClassNameText("DRUID")),
+		ns.GetFarmTravelFormsDescription and ns.GetFarmTravelFormsDescription(),
+		"travelForms"
+	)
+	Condition("farmCheetah", ns.GetFarmClassStateLabel("cheetah"), L["OPTIONS_FARM_CHEETAH_DESCRIPTION"], "cheetah")
+	Condition("farmPack", ns.GetFarmClassStateLabel("pack"), L["OPTIONS_FARM_PACK_GROUP_DESCRIPTION"], "pack")
+	Condition(
+		"farmGhostWolf",
+		ns.GetFarmClassStateLabel("ghostWolf"),
+		L["OPTIONS_FARM_GHOST_WOLF_DESCRIPTION"],
+		"ghostWolf"
+	)
+	-- Last, While Standing Still. Its field saves whether Farm Mode pauses, so the switch shows the opposite.
+	local stillName = L["OPTIONS_FARM_ALLOW_STANDING_STILL"]
+	rows[#rows + 1] = {
+		kind = "toggle",
+		left = stillName,
+		on = not profile.farmPauseStandingStill,
+		tooltip = Kit.OptionTooltip(stillName, L["OPTIONS_FARM_ALLOW_STANDING_STILL_DESCRIPTION"]),
+		onClick = function()
+			profile.farmPauseStandingStill = not profile.farmPauseStandingStill
+		end,
+	}
+	return rows
+end
+
+-- Safety Conditionals' switches, each On where its field doesn't pause. None is gated by class: every character sees all seven.
+local function SafetyRows(profile)
+	local rows = {}
+	for _, pause in ipairs(FARM_PAUSES) do
+		local name = L[pause.name]
+		rows[#rows + 1] = {
+			kind = "toggle",
+			left = name,
+			on = not profile[pause.field],
+			tooltip = Kit.OptionTooltip(name, L[pause.name .. "_DESCRIPTION"]),
+			onClick = function()
+				profile[pause.field] = not profile[pause.field]
+			end,
+		}
+	end
+	return rows
+end
+
+-- The two conditions flyouts, off Farm Mode's flyout.
+function FLYOUTS.movement()
+	local profile = ns.db.profile
+	return profile.farmMode and MovementRows(profile) or {}
+end
+
+function FLYOUTS.safety()
+	local profile = ns.db.profile
+	return profile.farmMode and SafetyRows(profile) or {}
+end
+
+--[[
     The abilities to pick from, drawn inside Persistent Tracking's block in the
     main menu, the pick with a check. A pick closes the menu. The pick is chosen
     even with Persistent Tracking off, so the list never hides.
@@ -188,8 +287,6 @@ local function PersistentClearRows()
 			kind = "action",
 			left = L["CLEAR_TRACKING"],
 			click = "RightButton",
-			right = L["MENU_CLICK_RIGHT"],
-			rightColor = "MUTED",
 			onClick = JOBS.clear,
 		},
 	}
@@ -248,7 +345,8 @@ end
 --[[
     While Farm Mode is on: Farm Mode Status and, while paused, why; Tracking
     Now; Cycle Speed, whose own flyout picks it; the abilities to cycle; the
-    conditions; and the extras. Farm Mode Abilities lists what this character
+    Movement Conditionals and Safety Conditionals, each a row opening its own
+    flyout, with their counts; and the extras. Farm Mode Abilities lists what this character
     knows; the options page lists every ability for shared profiles.
 ]]
 function FLYOUTS.farm()
@@ -313,28 +411,33 @@ function FLYOUTS.farm()
 		}
 	end
 
-	-- A class's travel state shows only to a character who knows a spell for it; the options page lists them all.
-	entries[#entries + 1] = Kit.Section(L["OPTIONS_FARM_CONDITIONS"])
-	local function Condition(field, name, desc, movementState)
-		if movementState == nil or ns.KnowsMovementState(movementState) then
-			entries[#entries + 1] = Kit.Toggle(profile, field, name, desc, ns.InvalidatePlayerStates)
+	-- Each set of conditions is a gold row opening its own flyout, its switches counted On and Off like More Features.
+	local function ConditionsRow(title, desc, rows, submenu)
+		local on = 0
+		for _, row in ipairs(rows) do
+			if row.on then
+				on = on + 1
+			end
 		end
+		entries[#entries + 1] = {
+			kind = "submenu",
+			left = title,
+			right = CountText(on, #rows),
+			submenu = submenu,
+			tooltip = Kit.OptionTooltip(title, desc),
+		}
 	end
-	Condition("farmMounted", L["OPTIONS_FARM_MOUNTED"], L["OPTIONS_FARM_MOUNTED_DESCRIPTION"])
-	Condition("farmNotMounted", L["OPTIONS_FARM_NOT_MOUNTED"], L["OPTIONS_FARM_NOT_MOUNTED_DESCRIPTION"])
-	Condition(
-		"farmTravelForms",
-		L["OPTIONS_FARM_TRAVEL_FORMS_NAMED"]:format(ns.GetClassNameText("DRUID")),
-		ns.GetFarmTravelFormsDescription and ns.GetFarmTravelFormsDescription(),
-		"travelForms"
+	ConditionsRow(
+		L["OPTIONS_FARM_MOVEMENT_CONDITIONS"],
+		L["OPTIONS_FARM_MOVEMENT_CONDITIONS_DESCRIPTION"],
+		MovementRows(profile),
+		"movement"
 	)
-	Condition("farmCheetah", ns.GetFarmClassStateLabel("cheetah"), L["OPTIONS_FARM_CHEETAH_DESCRIPTION"], "cheetah")
-	Condition("farmPack", ns.GetFarmClassStateLabel("pack"), L["OPTIONS_FARM_PACK_GROUP_DESCRIPTION"], "pack")
-	Condition(
-		"farmGhostWolf",
-		ns.GetFarmClassStateLabel("ghostWolf"),
-		L["OPTIONS_FARM_GHOST_WOLF_DESCRIPTION"],
-		"ghostWolf"
+	ConditionsRow(
+		L["OPTIONS_FARM_SAFETY_CONDITIONS"],
+		L["OPTIONS_FARM_SAFETY_CONDITIONS_DESCRIPTION"],
+		SafetyRows(profile),
+		"safety"
 	)
 
 	entries[#entries + 1] = Kit.Separator()
@@ -352,12 +455,6 @@ function FLYOUTS.farm()
 	)
 	entries[#entries + 1] =
 		Kit.Toggle(global, "farmZoomOut", L["OPTIONS_ZOOM_MINIMAP_OUT"], L["OPTIONS_ZOOM_MINIMAP_OUT_DESCRIPTION"])
-	entries[#entries + 1] = Kit.Toggle(
-		profile,
-		"farmPauseForWindows",
-		L["OPTIONS_FARM_PAUSE_WINDOWS"],
-		L["OPTIONS_FARM_PAUSE_WINDOWS_DESCRIPTION"]
-	)
 	return entries
 end
 
@@ -519,6 +616,11 @@ local function GetBlizzardTrackingButton()
 		return nil
 	end
 	return MiniMapTracking
+end
+
+-- Read-only, for Diagnostics' Display Context: whether the take-over is on the icon right now.
+function ns.IsBlizzardTrackingHooked()
+	return blizzardHooked
 end
 
 function ns.HasBlizzardTrackingButton()

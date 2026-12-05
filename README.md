@@ -13,7 +13,7 @@ Mini-map tracking menu and auto switcher for herb and ore gathering. Cycles Find
 * **Herbs and Ore, One Mini-map** // Swaps your tracking for you as you ride, so no node slips past.
 * **Never Gets in Your Way** // Holds off in combat and in town, so it never costs you a global cooldown when it counts.
 * **Sees Farther** // Zooms your mini-map all the way out as a run starts, so nodes show up from much farther away.
-* **Farm Your Way** // Pick what it cycles, how fast, and whether it runs mounted, on foot, or in travel form, or switch it off.
+* **Farm Your Way** // Pick what it cycles, how fast, and where it runs, from mounted or on foot to a mining run through a dungeon, or switch it off.
 
 ### Persistent Tracking
 
@@ -70,7 +70,7 @@ The menu shows every feature and whether it's on, with a Toggle under each, your
 
 ## Testing & Localization Status
 
-🟡 World of Warcraft // 12.1.0
+🟡 World of Warcraft // 12.1.7
 
 🟢 Mists of Pandaria Classic // 5.5.4
 

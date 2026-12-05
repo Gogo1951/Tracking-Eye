@@ -88,6 +88,7 @@ Diagnostics/Localization-Reports.lua
 Diagnostics/Report-Runner.lua
 
 # Options
+Options/Options-Kit.lua
 Options/Options-Utilities.lua
 Options/Options-General.lua
 Options/Options-Persistent-Tracking.lua

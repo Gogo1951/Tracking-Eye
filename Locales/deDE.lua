@@ -41,8 +41,8 @@ L["FARM_PAUSED_INSTANCE"] = "In einer Instanz."
 L["FARM_PAUSED_RESTING"] = "In einer Stadt oder einem Gasthaus."
 L["FARM_PAUSED_NO_ABILITIES"] = "Es sind keine Farming-Modus-Fähigkeiten angekreuzt."
 L["FARM_PAUSED_NOT_LEARNED"] = "Ihr beherrscht keine Eurer angekreuzten Farming-Modus-Fähigkeiten."
-L["FARM_PAUSED_CAT_FORM_NAMED"] = "%s: Die Aufspürung wechselt nur in %s."
-L["FARM_PAUSED_NO_STATES"] = "Es sind keine Farming-Modus-Bedingungen angekreuzt."
+L["FARM_PAUSED_CAT_FORM_NAMED"] = "Die Aufspürung der Klasse %s wechselt nur in %s."
+L["FARM_PAUSED_NO_STATES"] = "Es sind keine Bewegungsbedingungen angekreuzt."
 L["FARM_PAUSED_NOT_MOUNTED"] = "Nicht beritten."
 L["FARM_PAUSED_NOT_TRAVEL"] = "Nicht in einer Reisegestalt."
 L["FARM_PAUSED_NOT_ASPECT_NAMED"] = "%s nicht aktiv."
@@ -80,7 +80,6 @@ L["MENU_MORE_FEATURES"] = "Weitere Funktionen"
 L["MENU_MORE"] = "%d weitere"
 L["MENU_FEATURE_COUNT_ON"] = "%d an"
 L["MENU_FEATURE_COUNT_OFF"] = "%d aus"
-L["MENU_SHORTCUT"] = "Kurzbefehl: Rechtsklick auf den Minikarten-Button."
 
 L["MENU_OPTIONS"] = "Tracking Eye-Optionen"
 
@@ -145,7 +144,7 @@ L["OPTIONS_COMMAND_DESCRIPTION"] = "Öffnet die Optionsoberfläche für dieses A
 -- Persistent Tracking
 
 L["OPTIONS_PERSISTENT_DESCRIPTION"] =
-	"Verliert nie wieder Eure Aufspürung: Sie kehrt nach dem Tod, einem Gestaltwechsel oder einem Zonenwechsel sofort zurück."
+	"Verliert nie wieder Eure Aufspürung. Sie kehrt nach dem Tod, einem Gestaltwechsel oder einem Zonenwechsel sofort zurück."
 L["OPTIONS_ENABLE_PERSISTENT"] = "Dauerhafte Aufspürung aktivieren"
 L["OPTIONS_ENABLE_PERSISTENT_DESCRIPTION"] =
 	"Wartet, bis Ihr den Kampf verlasst, und kostet Euch so nie eine globale Abklingzeit mitten im Gefecht."
@@ -175,7 +174,7 @@ L["OPTIONS_ENABLE_FREE"] = "Freie Platzierung aktivieren"
 L["OPTIONS_ENABLE_FREE_DESCRIPTION"] =
 	"Seine Position gilt für alle Eure Charaktere und hält Neuladen und Änderungen der Interface-Skalierung stand."
 L["OPTIONS_ICON_SHAPE"] = "Symbolform"
-L["OPTIONS_ICON_SHAPE_DESCRIPTION"] = "Kreis passt zur Minikarte; Quadrat sitzt sauber neben Euren Aktionsleisten."
+L["OPTIONS_ICON_SHAPE_DESCRIPTION"] = "Kreis passt zur Minikarte; Quadrat sitzt sauber neben Euren Aktionstasten."
 L["OPTIONS_SHAPE_CIRCLE"] = "Kreis"
 L["OPTIONS_SHAPE_SQUARE"] = "Quadrat"
 L["OPTIONS_ICON_SCALE"] = "Symbolgröße"
@@ -191,19 +190,43 @@ L["OPTIONS_FARM_MODE_DESCRIPTION"] =
 	"Kräuter und Erz auf derselben Minikarte. Der Farming-Modus wechselt unterwegs zwischen Euren Aufspürungsfähigkeiten, damit Euch kein Vorkommen entgeht."
 L["OPTIONS_ENABLE_FARM"] = "Farming-Modus aktivieren"
 L["OPTIONS_ENABLE_FARM_DESCRIPTION"] =
-	"Pausiert von selbst im Kampf, in Städten, in Instanzen und auf Flügen. Den Grund nennt Euch der Farming-Modus-Status im Minikartenmenü."
+	"Pausiert von selbst im Kampf, in Städten und in Instanzen, außer Ihr erlaubt es dort unter Sicherheitsbedingungen. Den Grund nennt Euch der Farming-Modus-Status im Minikartenmenü."
 L["OPTIONS_SILENCE_TRACKING_SOUNDS"] = "Zaubergeräusche von Aufspürungsfähigkeiten stummschalten"
 L["OPTIONS_SILENCE_TRACKING_SOUNDS_DESCRIPTION"] =
 	"Nur die Wechsel des Farming-Modus werden stumm. Aufspürung, die Ihr selbst wählt, ist weiterhin zu hören."
 L["OPTIONS_ZOOM_MINIMAP_OUT"] = "Minikarte herauszoomen"
 L["OPTIONS_ZOOM_MINIMAP_OUT_DESCRIPTION"] =
 	"Ganz herausgezoomt zeigt die Minikarte aufgespürte Vorkommen aus viel größerer Entfernung."
-L["OPTIONS_FARM_PAUSE_WINDOWS"] = "Bei offenem Fenster pausieren"
-L["OPTIONS_FARM_PAUSE_WINDOWS_DESCRIPTION"] =
-	"Ausschalten, um mit offener Weltkarte oder einem anderen offenen Fenster weiter zu wechseln, etwa auf einem zweiten Monitor."
-L["OPTIONS_FARM_CONDITIONS"] = "Farming-Modus-Bedingungen"
-L["OPTIONS_FARM_CONDITIONS_DESCRIPTION"] =
-	"Farmt, wie Ihr wollt: beritten, zu Fuß oder in der Reisegestalt Eurer Klasse. Der Farming-Modus wechselt in jedem Zustand, den Ihr ankreuzt."
+L["OPTIONS_FARM_ALLOW_WINDOWS"] = "Bei offenem Fenster"
+L["OPTIONS_FARM_ALLOW_WINDOWS_DESCRIPTION"] =
+	"Einschalten, um mit offener Weltkarte oder einem anderen offenen Fenster weiter zu wechseln, etwa auf einem zweiten Monitor."
+L["OPTIONS_FARM_ALLOW_RESTING"] = "In Städten und Gasthäusern"
+L["OPTIONS_FARM_ALLOW_RESTING_DESCRIPTION"] =
+	"In Städten und Gasthäusern gibt es nichts zu sammeln. Einschalten, um dort trotzdem weiter zu wechseln."
+L["OPTIONS_FARM_ALLOW_DUNGEONS"] = "In Dungeons und Schlachtzügen"
+L["OPTIONS_FARM_ALLOW_DUNGEONS_DESCRIPTION"] =
+	"Einschalten, um in Dungeons und Schlachtzügen weiter zu wechseln, etwa beim Bergbau in den Schwarzfelstiefen. Die Tiefenbahn zählt auch dazu."
+L["OPTIONS_FARM_ALLOW_BATTLEGROUNDS"] = "Auf Schlachtfeldern und in Arenen"
+L["OPTIONS_FARM_ALLOW_BATTLEGROUNDS_DESCRIPTION"] =
+	"Einschalten, um auf Schlachtfeldern weiter zu wechseln, etwa für Kräuter und Erz im Alteractal."
+L["OPTIONS_FARM_ALLOW_COMBAT"] = "Im Kampf"
+L["OPTIONS_FARM_ALLOW_COMBAT_DESCRIPTION"] =
+	"Jeder Wechsel kostet eine globale Abklingzeit. Einschalten, um auch mitten im Kampf weiter zu wechseln."
+L["OPTIONS_FARM_ALLOW_STANDING_STILL"] = "Beim Stillstehen"
+L["OPTIONS_FARM_ALLOW_STANDING_STILL_DESCRIPTION"] =
+	"Stillstehen heißt meist essen, trinken, sammeln oder lesen. Einschalten, um trotzdem weiter zu wechseln; sitzt Ihr, steht Ihr bei einem Zauber auf."
+L["OPTIONS_FARM_ALLOW_TARGET"] = "Mit einem Feind im Ziel"
+L["OPTIONS_FARM_ALLOW_TARGET_DESCRIPTION"] =
+	"Hält den Wechsel an, während Ihr einen Kampf abwägt. Einschalten, um mit einem Feind im Ziel weiter zu wechseln."
+L["OPTIONS_FARM_ALLOW_TOOLTIP"] = "Beim Lesen eines Tooltips"
+L["OPTIONS_FARM_ALLOW_TOOLTIP_DESCRIPTION"] =
+	"Hält den Wechsel an, während Ihr mit der Maus über etwas fahrt, damit kein Zauber mitten beim Lesen ausgelöst wird. Einschalten, um weiter zu wechseln."
+L["OPTIONS_FARM_MOVEMENT_CONDITIONS"] = "Bewegungsbedingungen"
+L["OPTIONS_FARM_MOVEMENT_CONDITIONS_DESCRIPTION"] =
+	"Farmt, wie Ihr wollt, ob beritten, zu Fuß oder in der Reisegestalt Eurer Klasse. Der Farming-Modus wechselt in jedem Zustand, den Ihr ankreuzt."
+L["OPTIONS_FARM_SAFETY_CONDITIONS"] = "Sicherheitsbedingungen"
+L["OPTIONS_FARM_SAFETY_CONDITIONS_DESCRIPTION"] =
+	"Der Farming-Modus pausiert bei jedem dieser Punkte von selbst. Schaltet einen ein, um dort weiter zu wechseln."
 L["OPTIONS_FARM_MOUNTED"] = "Beritten"
 L["OPTIONS_FARM_MOUNTED_DESCRIPTION"] = "Steigt an einem Vorkommen ab, und der Wechsel wartet, während Ihr sammelt."
 L["OPTIONS_FARM_NOT_MOUNTED"] = "Nicht beritten"
@@ -220,7 +243,6 @@ L["OPTIONS_FARM_GHOST_WOLF_DESCRIPTION"] = "Ideal für Sammelrunden vor Eurem er
 L["OPTIONS_CYCLE_SPEED"] = "Wechselgeschwindigkeit"
 L["OPTIONS_CYCLE_SPEED_DESCRIPTION"] =
 	"Jeder Wechsel kostet eine globale Abklingzeit, also kommt ein langsamerer Wechsel Euren eigenen Zaubern seltener in die Quere."
-L["OPTIONS_CYCLE_EVERY"] = "Alle %s Sekunden wechseln"
 L["OPTIONS_FARM_ABILITIES"] = "Farming-Modus-Fähigkeiten"
 L["TAB_FARM_ABILITIES"] = "Fähigkeiten"
 L["OPTIONS_FARM_ABILITIES_DESCRIPTION"] =
@@ -285,10 +307,10 @@ L["OPTIONS_ENABLE_COME_AND_GET_IT_DESCRIPTION"] =
 L["OPTIONS_OUTPUT_NAME"] = "Standardausgabe"
 L["OPTIONS_OUTPUT_DESCRIPTION"] =
 	"Gilde erreicht jedes Gildenmitglied, das online ist, egal auf welchem Layer oder in welcher Zone."
-L["OPTIONS_OUTPUT_NOTE"] = "Hinweis: %s erreicht nur Spieler auf Eurem Layer."
+L["OPTIONS_OUTPUT_NOTE"] = "%s erreicht nur Spieler auf Eurem Layer."
 L["OPTIONS_OUTPUT_CHANNEL1"] = "Lokal (/1)"
 L["SAMPLE_EXAMPLE"] = "Beispiel"
-L["SAMPLE_LOADING_ITEM"] = "Lade ID: %d"
+L["LOADING_ITEM"] = "Lade ID: %d"
 
 --------------------------------------------------------------------------------
 -- Feedback & Support

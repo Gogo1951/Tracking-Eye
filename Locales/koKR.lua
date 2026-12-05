@@ -42,7 +42,7 @@ L["FARM_PAUSED_RESTING"] = "마을 또는 여관에 있습니다."
 L["FARM_PAUSED_NO_ABILITIES"] = "체크된 파밍 모드 능력이 없습니다."
 L["FARM_PAUSED_NOT_LEARNED"] = "체크한 파밍 모드 능력을 하나도 배우지 않았습니다."
 L["FARM_PAUSED_CAT_FORM_NAMED"] = "%s 추적은 %s 상태에서만 순환합니다."
-L["FARM_PAUSED_NO_STATES"] = "체크된 파밍 모드 조건이 없습니다."
+L["FARM_PAUSED_NO_STATES"] = "체크된 이동 조건이 없습니다."
 L["FARM_PAUSED_NOT_MOUNTED"] = "탈것에 타고 있지 않습니다."
 L["FARM_PAUSED_NOT_TRAVEL"] = "여행 변신 상태가 아닙니다."
 L["FARM_PAUSED_NOT_ASPECT_NAMED"] = "%s 사용 중이 아닙니다."
@@ -82,7 +82,6 @@ L["MENU_MORE_FEATURES"] = "추가 기능"
 L["MENU_MORE"] = "외 %d개"
 L["MENU_FEATURE_COUNT_ON"] = "%d개 켜짐"
 L["MENU_FEATURE_COUNT_OFF"] = "%d개 꺼짐"
-L["MENU_SHORTCUT"] = "바로 가기:미니맵 버튼을 우클릭하세요."
 
 L["MENU_OPTIONS"] = "Tracking Eye 옵션"
 
@@ -177,7 +176,7 @@ L["OPTIONS_ENABLE_FREE_DESCRIPTION"] =
 	"아이콘 위치는 모든 캐릭터가 공유하며, UI를 다시 불러오거나 UI 크기를 바꿔도 유지됩니다."
 L["OPTIONS_ICON_SHAPE"] = "아이콘 모양"
 L["OPTIONS_ICON_SHAPE_DESCRIPTION"] =
-	"원형은 미니맵과 어울리고, 사각형은 행동 단축바 옆에 깔끔하게 놓입니다."
+	"원형은 미니맵과 어울리고, 사각형은 행동 단축 버튼 옆에 깔끔하게 놓입니다."
 L["OPTIONS_SHAPE_CIRCLE"] = "원형"
 L["OPTIONS_SHAPE_SQUARE"] = "사각형"
 L["OPTIONS_ICON_SCALE"] = "아이콘 크기"
@@ -194,19 +193,43 @@ L["OPTIONS_FARM_MODE_DESCRIPTION"] =
 	"약초와 광석을 한 미니맵에서. 파밍 모드가 이동 중에 추적 능력을 번갈아 켜 주니 채집물을 하나도 놓치지 않습니다."
 L["OPTIONS_ENABLE_FARM"] = "파밍 모드 활성화"
 L["OPTIONS_ENABLE_FARM_DESCRIPTION"] =
-	"전투 중이나 마을, 인스턴스, 비행 중에는 알아서 일시 중지됩니다. 이유는 미니맵 메뉴의 파밍 모드 상태에서 확인할 수 있습니다."
+	"안전 조건에서 허용하지 않으면 전투 중이나 마을, 인스턴스에서는 알아서 일시 중지됩니다. 이유는 미니맵 메뉴의 파밍 모드 상태에서 확인할 수 있습니다."
 L["OPTIONS_SILENCE_TRACKING_SOUNDS"] = "추적 능력 시전 소리 끄기"
 L["OPTIONS_SILENCE_TRACKING_SOUNDS_DESCRIPTION"] =
 	"파밍 모드의 전환만 조용해집니다. 직접 고른 추적은 여전히 소리가 납니다."
 L["OPTIONS_ZOOM_MINIMAP_OUT"] = "미니맵 축소"
 L["OPTIONS_ZOOM_MINIMAP_OUT_DESCRIPTION"] =
 	"미니맵을 끝까지 축소하면 훨씬 먼 곳의 추적 대상도 표시됩니다."
-L["OPTIONS_FARM_PAUSE_WINDOWS"] = "창이 열려 있으면 일시 중지"
-L["OPTIONS_FARM_PAUSE_WINDOWS_DESCRIPTION"] =
-	"세계 지도나 다른 창을 열어 둔 채로 계속 전환하려면 끄세요. 예를 들어 보조 모니터에 띄워 둘 때 유용합니다."
-L["OPTIONS_FARM_CONDITIONS"] = "파밍 모드 조건"
-L["OPTIONS_FARM_CONDITIONS_DESCRIPTION"] =
-	"원하는 방식으로 파밍하세요. 탈것을 타고, 걸어서, 또는 직업 고유의 이동 형태로. 체크한 상태라면 언제든 파밍 모드가 순환합니다."
+L["OPTIONS_FARM_ALLOW_WINDOWS"] = "창이 열려 있을 때"
+L["OPTIONS_FARM_ALLOW_WINDOWS_DESCRIPTION"] =
+	"세계 지도나 다른 창을 열어 둔 채로 계속 전환하려면 켜세요. 예를 들어 보조 모니터에 띄워 둘 때 유용합니다."
+L["OPTIONS_FARM_ALLOW_RESTING"] = "마을 및 여관에서"
+L["OPTIONS_FARM_ALLOW_RESTING_DESCRIPTION"] =
+	"도시와 여관에는 채집할 것이 없습니다. 그래도 계속 전환하려면 켜세요."
+L["OPTIONS_FARM_ALLOW_DUNGEONS"] = "던전 및 공격대에서"
+L["OPTIONS_FARM_ALLOW_DUNGEONS_DESCRIPTION"] =
+	"던전과 공격대 안에서도 계속 전환하려면 켜세요. 예를 들어 검은바위 나락에서 채광할 때 유용합니다. 깊은굴 지하철도 여기에 포함됩니다."
+L["OPTIONS_FARM_ALLOW_BATTLEGROUNDS"] = "전장 및 투기장에서"
+L["OPTIONS_FARM_ALLOW_BATTLEGROUNDS_DESCRIPTION"] =
+	"전장에서도 계속 전환하려면 켜세요. 예를 들어 알터랙 계곡에서 약초와 광석을 찾을 때 유용합니다."
+L["OPTIONS_FARM_ALLOW_COMBAT"] = "전투 중"
+L["OPTIONS_FARM_ALLOW_COMBAT_DESCRIPTION"] =
+	"전환할 때마다 전역 재사용 대기시간이 듭니다. 전투 중에도 계속 전환하려면 켜세요."
+L["OPTIONS_FARM_ALLOW_STANDING_STILL"] = "멈춰 서 있을 때"
+L["OPTIONS_FARM_ALLOW_STANDING_STILL_DESCRIPTION"] =
+	"멈춰 서 있을 때는 보통 먹고, 마시고, 채집하거나 글을 읽는 중입니다. 그래도 계속 전환하려면 켜세요. 앉아 있으면 시전할 때 일어서게 됩니다."
+L["OPTIONS_FARM_ALLOW_TARGET"] = "적을 대상으로 지정했을 때"
+L["OPTIONS_FARM_ALLOW_TARGET_DESCRIPTION"] =
+	"전투를 가늠하는 동안 순환을 멈춥니다. 적을 대상으로 지정한 채로 계속 전환하려면 켜세요."
+L["OPTIONS_FARM_ALLOW_TOOLTIP"] = "툴팁을 읽을 때"
+L["OPTIONS_FARM_ALLOW_TOOLTIP_DESCRIPTION"] =
+	"무언가에 마우스를 올려 두는 동안 순환을 멈춰, 읽는 도중에 시전되지 않게 합니다. 계속 전환하려면 켜세요."
+L["OPTIONS_FARM_MOVEMENT_CONDITIONS"] = "이동 조건"
+L["OPTIONS_FARM_MOVEMENT_CONDITIONS_DESCRIPTION"] =
+	"탈것을 타든, 걸어서든, 직업 고유의 이동 형태로든 원하는 방식으로 파밍하세요. 체크한 상태라면 언제든 파밍 모드가 순환합니다."
+L["OPTIONS_FARM_SAFETY_CONDITIONS"] = "안전 조건"
+L["OPTIONS_FARM_SAFETY_CONDITIONS_DESCRIPTION"] =
+	"파밍 모드는 다음 각 상황에서 스스로 일시 정지합니다. 켜 두면 그 상황에서도 계속 순환합니다."
 L["OPTIONS_FARM_MOUNTED"] = "탈것 탑승"
 L["OPTIONS_FARM_MOUNTED_DESCRIPTION"] = "채집물 앞에서 내리면 채집하는 동안 순환이 기다립니다."
 L["OPTIONS_FARM_NOT_MOUNTED"] = "탈것 미탑승"
@@ -223,7 +246,6 @@ L["OPTIONS_FARM_GHOST_WOLF_DESCRIPTION"] = "첫 탈것을 얻기 전 채집하�
 L["OPTIONS_CYCLE_SPEED"] = "순환 속도"
 L["OPTIONS_CYCLE_SPEED_DESCRIPTION"] =
 	"전환할 때마다 전역 재사용 대기시간이 들기 때문에, 순환이 느릴수록 직접 시전하는 주문과 덜 겹칩니다."
-L["OPTIONS_CYCLE_EVERY"] = "%s초마다 전환"
 L["OPTIONS_FARM_ABILITIES"] = "파밍 모드 능력"
 L["TAB_FARM_ABILITIES"] = "능력"
 L["OPTIONS_FARM_ABILITIES_DESCRIPTION"] =
@@ -289,10 +311,10 @@ L["OPTIONS_ENABLE_COME_AND_GET_IT_DESCRIPTION"] =
 L["OPTIONS_OUTPUT_NAME"] = "기본 출력"
 L["OPTIONS_OUTPUT_DESCRIPTION"] =
 	"길드는 레이어나 지역에 상관없이 접속 중인 모든 길드원에게 전달됩니다."
-L["OPTIONS_OUTPUT_NOTE"] = "참고: %s 채널은 같은 레이어에 있는 플레이어에게만 전달됩니다."
+L["OPTIONS_OUTPUT_NOTE"] = "%s 채널은 같은 레이어에 있는 플레이어에게만 전달됩니다."
 L["OPTIONS_OUTPUT_CHANNEL1"] = "지역 (/1)"
 L["SAMPLE_EXAMPLE"] = "예시"
-L["SAMPLE_LOADING_ITEM"] = "ID 불러오는 중: %d"
+L["LOADING_ITEM"] = "ID 불러오는 중: %d"
 
 --------------------------------------------------------------------------------
 -- Feedback & Support

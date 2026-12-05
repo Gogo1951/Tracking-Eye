@@ -10,12 +10,6 @@
 - **Instead:** Reads and clears tracking through the legacy tracking calls and Blizzard's mini-map tracking icon on any client that still ships them, and through C_Minimap's tracking list only on a client that doesn't.
 - **Why:** Classic Era ships C_Minimap's tracking calls but reports an empty tracking list, so C_Minimap alone can neither see nor clear tracking there.
 
-### Default Output note
-
-- **Departs from:** OPTIONS PANEL → Helper Text Lives in the Tooltip → never add a second description line under a control.
-- **Instead:** Come & Get It's Default Output carries a one-line note beneath the dropdown: Local (/1) only reaches players on your layer. Its tooltip carries a different tip, so the two never repeat each other.
-- **Why:** The layer limit decides whether a callout reaches anyone at all, so players have to see it before they pick a channel, not find it by hovering.
-
 ### Two History lead lines
 
 - **Departs from:** `09 - Optional Create README.md` → Appreciation & History, "Pick the one lead line that is true."
@@ -39,3 +33,10 @@
 - **Departs from:** GAME NAMES → a value that is itself the name of a skill doesn't belong in `Locales/`.
 - **Instead:** Come & Get It tells an herb from an ore node by finding the skill word the game's "Requires" error shows, typed into every locale file.
 - **Why:** No client API returns the words that error shows, so they can't be looked up by ID.
+
+## Rejected Ideas
+
+- **Persistent Tracking Ability picker on the options page.** Answer: no; the pick stays in the mini-map menu only. Why: the maintainer kept it as is in the 2026-12-05 UX Review.
+- **Back to the Persistent Tracking pick when the target is cleared** (a switch under Automatic Target Tracking). Answer: no. Why: the maintainer kept it as is in the 2026-12-05 UX Review.
+- **Come & Get It coordinates to one decimal** (always, or behind a switch). Answer: no; callouts keep whole-number coordinates. Why: the maintainer kept it as is in the 2026-12-05 UX Review.
+- **Cycle Speeds past 10 seconds** (up to 20, in the options or the menu). Answer: no; Cycle Speed stays 2 to 10 seconds. Why: the maintainer kept it as is in the 2026-12-05 UX Review.

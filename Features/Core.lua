@@ -304,7 +304,7 @@ eventFrame:SetScript("OnEvent", function(_, event, arg1, ...)
 		end
 	elseif event == "UPDATE_BINDINGS" then
 		-- The General panel shows the bound key, and the player changes it in the game's own list.
-		LibStub("AceConfigRegistry-3.0"):NotifyChange(ns.OPTIONS_REGISTRY.General)
+		ns.RefreshSettings()
 	elseif event == "GET_ITEM_INFO_RECEIVED" then
 		-- Fires for every item the client loads; Come & Get It's handler ignores it unless its sample herb is loading.
 		if ns.OnItemInfoReceived then
@@ -343,14 +343,15 @@ eventFrame:SetScript("OnEvent", function(_, event, arg1, ...)
 		end
 
 		--[[
-                A hunt never outlives a move into an instance or a resting area.
-                Checked after enteredWorldAt is anchored, so the recast that
-                brings the Persistent Tracking Ability back honors the grace window.
+                A hunt never outlives a move into a resting area; it carries
+                into an instance. Checked after enteredWorldAt is anchored, so
+                the recast that brings the Persistent Tracking Ability back
+                honors the grace window.
             ]]
 		if
 			(event == "PLAYER_ENTERING_WORLD" or event == "ZONE_CHANGED_NEW_AREA")
 			and ns.EndHunt
-			and ns.IsRestrictedZone()
+			and not ns.IsOutInTheWorld()
 		then
 			ns.EndHunt(true)
 		end

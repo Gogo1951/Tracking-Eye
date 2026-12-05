@@ -41,8 +41,8 @@ L["FARM_PAUSED_INSTANCE"] = "All'interno di un'istanza."
 L["FARM_PAUSED_RESTING"] = "In una città o locanda."
 L["FARM_PAUSED_NO_ABILITIES"] = "Nessuna Abilità della Modalità Raccolta è spuntata."
 L["FARM_PAUSED_NOT_LEARNED"] = "Non conosci nessuna delle tue Abilità della Modalità Raccolta spuntate."
-L["FARM_PAUSED_CAT_FORM_NAMED"] = "%s: il tracciamento si alterna solo in %s."
-L["FARM_PAUSED_NO_STATES"] = "Nessuna Condizione della Modalità Raccolta è spuntata."
+L["FARM_PAUSED_CAT_FORM_NAMED"] = "Il tracciamento della classe %s si alterna solo in %s."
+L["FARM_PAUSED_NO_STATES"] = "Nessuna Condizione di Movimento è spuntata."
 L["FARM_PAUSED_NOT_MOUNTED"] = "Non sei in sella."
 L["FARM_PAUSED_NOT_TRAVEL"] = "Non sei in una forma di viaggio."
 L["FARM_PAUSED_NOT_ASPECT_NAMED"] = "Non stai usando %s."
@@ -79,7 +79,6 @@ L["MENU_MORE_FEATURES"] = "Altre Funzionalità"
 L["MENU_MORE"] = "Altri %d"
 L["MENU_FEATURE_COUNT_ON"] = "%d attive"
 L["MENU_FEATURE_COUNT_OFF"] = "%d disattivate"
-L["MENU_SHORTCUT"] = "Scorciatoia: clic destro sul pulsante della minimappa."
 
 L["MENU_OPTIONS"] = "Opzioni di Tracking Eye"
 
@@ -143,7 +142,7 @@ L["OPTIONS_COMMAND_DESCRIPTION"] = "Apre l'Interfaccia Opzioni di questo add-on.
 -- Persistent Tracking
 
 L["OPTIONS_PERSISTENT_DESCRIPTION"] =
-	"Non perdere mai più il tuo tracciamento: torna subito dopo che muori, cambi forma o cambi zona."
+	"Non perdere mai più il tuo tracciamento. Torna subito dopo che muori, cambi forma o cambi zona."
 L["OPTIONS_ENABLE_PERSISTENT"] = "Abilita Tracciamento Persistente"
 L["OPTIONS_ENABLE_PERSISTENT_DESCRIPTION"] =
 	"Aspetta che tu sia fuori dal combattimento, così non ti costa mai un tempo di recupero globale in piena lotta."
@@ -173,7 +172,7 @@ L["OPTIONS_ENABLE_FREE_DESCRIPTION"] =
 	"La sua posizione è condivisa da tutti i tuoi personaggi e resta dopo i ricaricamenti e i cambi di scala dell'interfaccia."
 L["OPTIONS_ICON_SHAPE"] = "Forma Icona"
 L["OPTIONS_ICON_SHAPE_DESCRIPTION"] =
-	"Il cerchio si abbina alla minimappa; il quadrato sta bene accanto alle barre delle azioni."
+	"Cerchio si abbina alla minimappa; Quadrato sta bene accanto ai pulsanti delle azioni."
 L["OPTIONS_SHAPE_CIRCLE"] = "Cerchio"
 L["OPTIONS_SHAPE_SQUARE"] = "Quadrato"
 L["OPTIONS_ICON_SCALE"] = "Dimensione Icona"
@@ -189,19 +188,43 @@ L["OPTIONS_FARM_MODE_DESCRIPTION"] =
 	"Erbe e minerali sulla stessa minimappa. La Modalità Raccolta alterna le tue abilità di tracciamento mentre viaggi, così nessun nodo ti sfugge."
 L["OPTIONS_ENABLE_FARM"] = "Abilita Modalità Raccolta"
 L["OPTIONS_ENABLE_FARM_DESCRIPTION"] =
-	"Si mette in pausa da sola in combattimento, in città, nelle istanze e durante i voli. Lo Stato della Modalità Raccolta, nel menu della minimappa, ti dice perché."
+	"Si mette in pausa da sola in combattimento, in città e nelle istanze, a meno che tu non lo consenta in Condizioni di Sicurezza. Lo Stato della Modalità Raccolta, nel menu della minimappa, ti dice perché."
 L["OPTIONS_SILENCE_TRACKING_SOUNDS"] = "Silenzia i Suoni del Lancio delle Abilità di Tracciamento"
 L["OPTIONS_SILENCE_TRACKING_SOUNDS_DESCRIPTION"] =
 	"Solo i cambi della Modalità Raccolta diventano silenziosi. Il tracciamento che scegli tu mantiene il suo suono."
 L["OPTIONS_ZOOM_MINIMAP_OUT"] = "Riduci lo Zoom della Minimappa"
 L["OPTIONS_ZOOM_MINIMAP_OUT_DESCRIPTION"] =
 	"Con lo zoom al minimo, la minimappa mostra i nodi tracciati da molto più lontano."
-L["OPTIONS_FARM_PAUSE_WINDOWS"] = "Pausa con una Finestra Aperta"
-L["OPTIONS_FARM_PAUSE_WINDOWS_DESCRIPTION"] =
-	"Disattiva per continuare ad alternare con la mappa del mondo o un'altra finestra aperta, ad esempio su un secondo monitor."
-L["OPTIONS_FARM_CONDITIONS"] = "Condizioni della Modalità Raccolta"
-L["OPTIONS_FARM_CONDITIONS_DESCRIPTION"] =
-	"Raccogli a modo tuo: in sella, a piedi o nella forma di viaggio della tua classe. La Modalità Raccolta alterna in ogni stato che spunti."
+L["OPTIONS_FARM_ALLOW_WINDOWS"] = "Con una Finestra Aperta"
+L["OPTIONS_FARM_ALLOW_WINDOWS_DESCRIPTION"] =
+	"Attiva per continuare ad alternare con la mappa del mondo o un'altra finestra aperta, ad esempio su un secondo monitor."
+L["OPTIONS_FARM_ALLOW_RESTING"] = "In Città e Locande"
+L["OPTIONS_FARM_ALLOW_RESTING_DESCRIPTION"] =
+	"In città e nelle locande non c'è niente da raccogliere. Attiva per continuare ad alternare comunque."
+L["OPTIONS_FARM_ALLOW_DUNGEONS"] = "In Spedizioni e Incursioni"
+L["OPTIONS_FARM_ALLOW_DUNGEONS_DESCRIPTION"] =
+	"Attiva per continuare ad alternare in spedizioni e incursioni, ad esempio per estrarre minerali nelle Profondità di Roccia Nera. Anche il Tram Sotterraneo conta."
+L["OPTIONS_FARM_ALLOW_BATTLEGROUNDS"] = "In Campi di Battaglia e Arene"
+L["OPTIONS_FARM_ALLOW_BATTLEGROUNDS_DESCRIPTION"] =
+	"Attiva per continuare ad alternare nei campi di battaglia, ad esempio per erbe e minerali nella Valle d'Alterac."
+L["OPTIONS_FARM_ALLOW_COMBAT"] = "In Combattimento"
+L["OPTIONS_FARM_ALLOW_COMBAT_DESCRIPTION"] =
+	"Ogni cambio costa un tempo di recupero globale. Attiva per continuare ad alternare durante il combattimento."
+L["OPTIONS_FARM_ALLOW_STANDING_STILL"] = "Da Fermo"
+L["OPTIONS_FARM_ALLOW_STANDING_STILL_DESCRIPTION"] =
+	"Da fermo mangi, bevi, raccogli o leggi. Attiva per continuare ad alternare comunque; se sei seduto, un incantesimo ti fa alzare."
+L["OPTIONS_FARM_ALLOW_TARGET"] = "Con un Nemico Bersagliato"
+L["OPTIONS_FARM_ALLOW_TARGET_DESCRIPTION"] =
+	"Ferma il ciclo mentre valuti uno scontro. Attiva per continuare ad alternare con un nemico bersagliato."
+L["OPTIONS_FARM_ALLOW_TOOLTIP"] = "Mentre Leggi una Descrizione"
+L["OPTIONS_FARM_ALLOW_TOOLTIP_DESCRIPTION"] =
+	"Ferma il ciclo mentre passi il cursore sopra qualcosa, così nessun incantesimo parte mentre leggi. Attiva per continuare ad alternare."
+L["OPTIONS_FARM_MOVEMENT_CONDITIONS"] = "Condizioni di Movimento"
+L["OPTIONS_FARM_MOVEMENT_CONDITIONS_DESCRIPTION"] =
+	"Raccogli a modo tuo, che sia in sella, a piedi o nella forma di viaggio della tua classe. La Modalità Raccolta alterna in ogni stato che spunti."
+L["OPTIONS_FARM_SAFETY_CONDITIONS"] = "Condizioni di Sicurezza"
+L["OPTIONS_FARM_SAFETY_CONDITIONS_DESCRIPTION"] =
+	"La Modalità Raccolta si mette in pausa da sola in ciascuno di questi casi. Attivane uno per continuare ad alternare lì."
 L["OPTIONS_FARM_MOUNTED"] = "In Sella"
 L["OPTIONS_FARM_MOUNTED_DESCRIPTION"] = "Smonta vicino a un nodo e il ciclo aspetta mentre raccogli."
 L["OPTIONS_FARM_NOT_MOUNTED"] = "Non in Sella"
@@ -217,7 +240,6 @@ L["OPTIONS_FARM_GHOST_WOLF_DESCRIPTION"] = "Ottimo per i giri di raccolta prima 
 L["OPTIONS_CYCLE_SPEED"] = "Velocità del Ciclo"
 L["OPTIONS_CYCLE_SPEED_DESCRIPTION"] =
 	"Ogni cambio costa un tempo di recupero globale, quindi un ciclo più lento interferisce meno con i tuoi incantesimi."
-L["OPTIONS_CYCLE_EVERY"] = "Cicla Ogni %s Secondi"
 L["OPTIONS_FARM_ABILITIES"] = "Abilità della Modalità Raccolta"
 L["TAB_FARM_ABILITIES"] = "Abilità"
 L["OPTIONS_FARM_ABILITIES_DESCRIPTION"] =
@@ -282,10 +304,10 @@ L["OPTIONS_ENABLE_COME_AND_GET_IT_DESCRIPTION"] =
 L["OPTIONS_OUTPUT_NAME"] = "Uscita Predefinita"
 L["OPTIONS_OUTPUT_DESCRIPTION"] =
 	"Gilda raggiunge tutti i membri della gilda online, qualunque sia il loro layer o la loro zona."
-L["OPTIONS_OUTPUT_NOTE"] = "Nota: %s raggiunge solo i giocatori sul tuo layer."
+L["OPTIONS_OUTPUT_NOTE"] = "%s raggiunge solo i giocatori sul tuo layer."
 L["OPTIONS_OUTPUT_CHANNEL1"] = "Locale (/1)"
 L["SAMPLE_EXAMPLE"] = "Esempio"
-L["SAMPLE_LOADING_ITEM"] = "Caricamento ID: %d"
+L["LOADING_ITEM"] = "Caricamento ID: %d"
 
 --------------------------------------------------------------------------------
 -- Feedback & Support
