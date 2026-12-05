@@ -1,7 +1,7 @@
 local _, ns = ...
 
 local L = ns.L
-local GetColor = ns.GetColor
+local Kit = ns.OptionsKit
 
 --------------------------------------------------------------------------------
 -- Feedback & Support Panel
@@ -25,50 +25,36 @@ local LINKS = {
 	{ "OPTIONS_GITHUB", "GITHUB" },
 }
 
--- The caption is one short word and the box holds a full URL, so the label takes less than the default width.
-local LINK_LABEL_WIDTH = 0.6
-
 function ns.BuildFeedbackSupportOptions()
 	local args = {}
 	local order = 1
 
 	for index, key in ipairs(PARAGRAPHS) do
 		if index > 1 then
-			args["spaceParagraph" .. index] = ns.OptionsSpacer(order)
+			args["spaceParagraph" .. index] = Kit.Spacer(order)
 			order = order + 1
 		end
-		args["descParagraph" .. index] = ns.OptionsDesc(L[key], order)
+		args["descParagraph" .. index] = Kit.Desc(L[key], order)
 		order = order + 1
 	end
 
-	args.spaceLinks0 = ns.OptionsSpacer(order)
-	args.headerLinks = ns.OptionsHeader(L["OPTIONS_FEEDBACK_LINKS_HEADER"], order + 1)
-	args.spaceLinks1 = ns.OptionsSpacer(order + 2)
+	args.spaceLinks0 = Kit.Spacer(order)
+	args.headerLinks = Kit.Header(L["OPTIONS_FEEDBACK_LINKS_HEADER"], order + 1)
+	args.spaceLinks1 = Kit.Spacer(order + 2)
 	order = order + 3
 
 	for index, link in ipairs(LINKS) do
 		local captionKey, linkKey = link[1], link[2]
 		if index > 1 then
-			args["spaceLink" .. index] = ns.OptionsSpacer(order)
+			args["spaceLink" .. index] = Kit.Spacer(order)
 			order = order + 1
 		end
-		args["label" .. linkKey] =
-			ns.OptionsRowLabel(GetColor("TITLE") .. L[captionKey] .. "|r", order, LINK_LABEL_WIDTH)
-		args["url" .. linkKey] = {
-			type = "input",
-			name = "",
-			order = order + 1,
-			width = ns.OPTIONS_ROW_WIDTH - LINK_LABEL_WIDTH,
-			get = function()
-				return ns.LINKS[linkKey]
-			end,
-			set = function() end,
-		}
-		order = order + 2
+		args["link" .. linkKey] = Kit.LinkRow(order, L[captionKey], ns.LINKS[linkKey])
+		order = order + 1
 	end
 
-	args.spaceCopyLink = ns.OptionsSpacer(order)
-	args.descCopyLink = ns.OptionsDesc(GetColor("HELP") .. L["OPTIONS_COPY_LINK"] .. "|r", order + 1)
+	args.spaceCopyLink = Kit.Spacer(order)
+	args.descCopyLink = Kit.Desc(Kit.Color("HELP", L["OPTIONS_COPY_LINK"]), order + 1)
 
 	args.spaceVersion = {
 		type = "description",
@@ -76,7 +62,7 @@ function ns.BuildFeedbackSupportOptions()
 		width = "full",
 		order = 998,
 	}
-	args.versionLine = ns.OptionsDesc(GetColor("INFO") .. L["OPTIONS_VERSION"]:format(ns.Version) .. "|r", 999)
+	args.versionLine = Kit.Desc(Kit.Color("INFO", L["OPTIONS_VERSION"]:format(ns.Version)), 999)
 
 	return {
 		name = L["OPTIONS_LEVEL_UP_TITLE"],

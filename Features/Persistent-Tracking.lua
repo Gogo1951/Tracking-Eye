@@ -335,6 +335,18 @@ local function AttemptResurrectionRecast()
 	EndResurrectionRecast()
 end
 
+--[[
+    Read-only, for Diagnostics' Persistent Tracking Context: each recast this
+    file has waiting, so a report shows whether one is still to come.
+]]
+function ns.GetRecastPendingState()
+	return recastRetryPending,
+		eventRecastPending,
+		next(waitingForMovement) ~= nil,
+		resurrectRecastPending,
+		awaitingResurrection
+end
+
 function ns.OnPlayerAlive()
 	if not awaitingResurrection or resurrectRecastPending then
 		return

@@ -35,6 +35,11 @@ local _, ns = ...
 local muteGeneration = 0
 local mutedValue = nil
 
+-- Read-only, for Diagnostics' Farm Mode Context: the Sound_EnableSFX value a held mute will put back, nil when none is held.
+function ns.GetCycleMutedValue()
+	return mutedValue
+end
+
 local function RestoreCycleSound(generation)
 	if mutedValue == nil or generation ~= muteGeneration then
 		return

@@ -452,6 +452,24 @@ function ns.CanCast()
 end
 
 --[[
+    ns.CanCast for Farm Mode's cycle, its key binding included: the same
+    all-clear, except combat holds it only while Safety Conditionals' In Combat
+    is off. Every other automatic cast keeps ns.CanCast.
+]]
+function ns.CanFarmCast()
+	if UnitAffectingCombat("player") and not (ns.db and ns.db.profile.farmPauseCombat) then
+		return not (
+			UnitIsDeadOrGhost("player")
+			or IsStealthed()
+			or ns.IsPlayerCasting()
+			or ns.state.lootWindowOpen
+			or GetCursorInfo()
+		)
+	end
+	return ns.CanCast()
+end
+
+--[[
     The tracking spell this character would use for a creature type, or nil. The
     candidates are tried in order so the class-specific spell wins where one
     exists — a Paladin resolves Undead to Sense Undead, a Hunter to Track Undead.
@@ -487,49 +505,38 @@ function ns.IsPlayerClass(class)
 end
 
 --[[
-    Which kind of restricted zone the player is in, or nil. Split out so
-    ns.IsRestrictedZone (a yes/no gate) and ns.GetFarmPauseReason (which needs to
-    tell an instance apart from a town) share one definition of "restricted".
+    The kind of place holding Farm Mode right now, or nil: "dungeon",
+    "battleground" or "resting", each only while its Safety Conditionals switch is
+    off. A battleground is a pvp or arena instance; a dungeon is any other
+    instance, or a map in ns.RESTRICTED_MAP_IDS (the Deeprun Tram). Farm Mode's
+    own: Automatic Target Tracking never reads it (ns.IsOutInTheWorld).
 ]]
-function ns.GetRestrictedKind()
-	if IsInInstance() then
-		return "instance"
+local BATTLEGROUND_TYPES = { pvp = true, arena = true }
+
+function ns.GetFarmZoneHold()
+	local db = ns.db and ns.db.profile
+	if not db then
+		return nil
 	end
+	local inInstance, instanceType = IsInInstance()
 	local _, _, _, _, _, _, _, instanceMapID = GetInstanceInfo()
-	if instanceMapID and ns.RESTRICTED_MAP_IDS[instanceMapID] then
-		return "instance"
+	if inInstance and BATTLEGROUND_TYPES[instanceType] then
+		return db.farmPauseBattlegrounds and "battleground" or nil
 	end
-	if IsResting() then
+	if inInstance or (instanceMapID and ns.RESTRICTED_MAP_IDS[instanceMapID]) then
+		return db.farmPauseDungeons and "dungeon" or nil
+	end
+	if IsResting() and db.farmPauseResting then
 		return "resting"
 	end
 	return nil
 end
 
-function ns.IsRestrictedZone()
-	return ns.GetRestrictedKind() ~= nil
-end
-
--- Farm Mode's definition of "out in the world", shared with Automatic Target Tracking.
-function ns.IsOutInTheWorld()
-	return not UnitOnTaxi("player") and not ns.IsRestrictedZone()
-end
-
---------------------------------------------------------------------------------
--- Refresh
---------------------------------------------------------------------------------
-
 --[[
-    Every settings change ends here, from options, the mini-map menu, or a profile
-    switch. AceConfig only re-evaluates a widget's dynamic name, disabled, or get
-    callbacks when it redraws, so every registered panel is notified, and the open
-    menu redraws with the new value.
+    Automatic Target Tracking's "out in the world": off a flight and outside
+    every resting area. Instances count, dungeons and battlegrounds alike. Its
+    own rule, apart from Farm Mode's zone holds and Safety Conditionals switches.
 ]]
-function ns.RefreshSettings()
-	local registry = LibStub("AceConfigRegistry-3.0")
-	for _, name in pairs(ns.OPTIONS_REGISTRY) do
-		registry:NotifyChange(name)
-	end
-	if ns.RefreshMenu then
-		ns.RefreshMenu()
-	end
+function ns.IsOutInTheWorld()
+	return not UnitOnTaxi("player") and not IsResting()
 end

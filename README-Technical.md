@@ -26,7 +26,7 @@ TrackingEye/
 ├── Bindings.xml                         The three key bindings; found at the root, never listed in a TOC
 ├── Data/
 │   ├── Flavor.lua                       Flavor identity and the data folder this client built, from the TOC
-│   ├── Data.lua                         Locale handle, links, panel registry, option widths, movement-state maps, timings, channels, palette
+│   ├── Data.lua                         Locale handle, links, panel registry, movement-state maps, timings, channels, palette
 │   ├── {Game}/                          Shipped: Vanilla, Discovery, TBC, Camelot, Mists. Dev-only, no TOC: Wrath, Mainline
 │   │   ├── Spells-{Game}.lua            Tracking spells and forms, creature types, movement buffs, Farm Mode defaults
 │   │   ├── Zones-{Game}.lua             Maps that count as restricted though not instances
@@ -57,7 +57,8 @@ TrackingEye/
 │   └── Libraries/                       Vendored, refreshed from .pkgmeta on every release; never hand-edited
 ├── Locales/                             AceLocale strings
 ├── Options/
-│   ├── Options-Utilities.lua            The feature list ns.FEATURES, its switches and Features rows, row, status-line and Example helpers
+│   ├── Options-Kit.lua                  Common-Core's Options-Kit, unchanged: grid, rows, switches, lines, Example, registration, opener
+│   ├── Options-Utilities.lua            The feature list ns.FEATURES, the kit's strings, the status line's gold name
 │   ├── Options-General.lua              Root panel: intro, Welcome Message, Mini-map Button, Features, Key Bindings, /Commands
 │   ├── Options-Persistent-Tracking.lua  Persistent Tracking panel and its overrides
 │   ├── Options-Farm-Mode.lua            Farm Mode panel and its Abilities sub-panel
@@ -66,7 +67,7 @@ TrackingEye/
 │   ├── Options-Free-Placement.lua       Free Placement Mode panel
 │   ├── Options-Profiles.lua             Stock AceDBOptions table, returned unmodified
 │   ├── Options-Feedback-Support.lua     The mandated Feedback & Support panel
-│   └── Options.lua                      Registration, /te, the options opener, panel-open check
+│   └── Options.lua                      Panel registration in tree order, /te
 ├── Tests/                               Dev-only, stripped by .pkgmeta; runs on Lua 5.1
 │   └── Run.lua                          Event-log noise filter and other-client character prune
 ├── LICENSE                              MIT
@@ -80,7 +81,7 @@ TrackingEye/
 - `Data/Vanilla/` and `Data/Discovery/` files open with opposite `ns.IS_DISCOVERY` guards, so the one Vanilla TOC builds only one set.
 - Every folder declares the same tables, empty where a flavor has no rows, so feature code never asks which flavor built one. Game IDs live only in the folders.
 - `Data/Wrath/` and `Data/Mainline/` are forward prep: no TOC lists them and `.pkgmeta` strips them. Code still names `Mainline` (`ns.EXPANSION`, the icon fit) for when a TOC returns.
-- `Options/Options-Utilities.lua` opens the Options block: every panel file aliases its helpers at file scope. The panel files follow in `ns.FEATURES` order; `Diagnostics/Options-Diagnostics.lua` loads inside the block, before `Options/Options.lua`.
+- `Options/Options-Kit.lua` opens the Options block, then `Options/Options-Utilities.lua`: every panel file aliases `ns.OptionsKit` at file scope. The panel files follow in `ns.FEATURES` order; `Diagnostics/Options-Diagnostics.lua` loads inside the block, before `Options/Options.lua`.
 
 ## Architecture
 
@@ -93,7 +94,7 @@ TrackingEye/
     - `TrackingEye_CycleFarmAbility`, `TrackingEye_ToggleFarmMode`, `TrackingEye_ToggleTargetTracking` and their `BINDING_NAME_TRACKINGEYE_*` names: the binding system can only call a global, and names it by a matching global (`Features/Key-Bindings.lua`). Each is also listed in `.luacheckrc`'s globals.
     - `TrackingEyeMenu`: the menu panel, named only so `UISpecialFrames` closes it on Escape. Its flyout is anonymous.
     - `TrackingEyeScanTooltip`: the hidden tooltip `ns.GetTooltipLines` reads where `C_TooltipInfo` lacks its getters; `GameTooltipTemplate` names its lines after the frame.
-- `Core.lua` loads first yet calls most features: safe, since every call runs from an event and `ADDON_LOADED` fires after all files ran. Most calls are guarded (`if ns.RunFarmLogic then`); the icon, recast, restricted-zone and settings-refresh calls aren't, since everything depends on them.
+- `Core.lua` loads first yet calls most features: safe, since every call runs from an event and `ADDON_LOADED` fires after all files ran. Most calls are guarded (`if ns.RunFarmLogic then`); the icon, recast, out-in-the-world and settings-refresh calls aren't, since everything depends on them.
 - `ns.FEATURES` lives in `Options/Options-Utilities.lua`, which loads after `Features/`; `Features/Minimap-Menu.lua` reads it only while drawing, never at file scope.
 
 ### Event Loop
@@ -107,12 +108,12 @@ TrackingEye/
     - `UNIT_SPELLCAST_SUCCEEDED`: tracking spells only: `ns.SetLastCast`, the mute's early lift, icon.
     - `MINIMAP_UPDATE_TRACKING`: icon, `ns.FlushIconAfterTrackingChange`, `ns.ScheduleEventRecast`.
     - `UPDATE_SHAPESHIFT_FORM`, main-hand `PLAYER_EQUIPMENT_CHANGED`: `ns.ScheduleEventRecast`, delayed past the form's global cooldown.
-    - `PLAYER_ENTERING_WORLD`: `ns.StartLoginGrace`, hunt end in a restricted zone (`ZONE_CHANGED_NEW_AREA` too), placement (`ns:ApplyMinimapButton`), farm and texture cache invalidation. `SPELLS_CHANGED` shares the last three.
+    - `PLAYER_ENTERING_WORLD`: `ns.StartLoginGrace`, hunt end once not `ns.IsOutInTheWorld()` (`ZONE_CHANGED_NEW_AREA` too; a hunt carries into an instance), placement (`ns:ApplyMinimapButton`), farm and texture cache invalidation. `SPELLS_CHANGED` shares the last three.
     - `PLAYER_DEAD` → `ns.OnPlayerDead` arms the post-resurrection recast; `PLAYER_UNGHOST` and `PLAYER_ALIVE` → `ns.OnPlayerAlive` fire it.
     - `PLAYER_UPDATE_RESTING`: ends a hunt when resting starts, then runs `ns.RunFarmLogic` at once instead of waiting a tick.
     - `LOOT_OPENED`/`LOOT_CLOSED` drive `ns.state.lootWindowOpen`: speedy-loot add-ons hide `LootFrame` while looting is still open.
     - `PLAYER_LOGOUT`: `ns.SaveFreeFramePosition`, then `ns.RestoreCycleSoundNow`.
-    - `UI_ERROR_MESSAGE`: `ns.OnUIErrorMessage`. `UPDATE_BINDINGS`: redraws the General panel.
+    - `UI_ERROR_MESSAGE`: `ns.OnUIErrorMessage`. `UPDATE_BINDINGS`: `ns.RefreshSettings()`, for the General panel's bound keys.
     - `GET_ITEM_INFO_RECEIVED`: `ns.OnItemInfoReceived` (`Options/Options-Come-and-Get-It.lua`), which acts only while the Example line waits on the sample herb. Fires for every item the client loads.
 - Bursts coalesce: `ns.ScheduleEventRecast` holds one pending recast behind its own flag, so a hunter's aspect spam (`UPDATE_SHAPESHIFT_FORM`) costs one recast.
 - The farm ticker (`C_Timer.NewTicker`, `farmInterval`) runs whether or not Farm Mode is on: it is the only thing that sees a flight start or land, and the only refresh for pause reasons with no event.
@@ -122,7 +123,7 @@ TrackingEye/
 No secure frames, no macros, no `PLAYER_REGEN_ENABLED`: nothing defers behind a dirty flag. Combat still decides:
 
 - **Refuse:** `ns:OpenOptionsPanel` (Style Guide → Combat Guard), whichever way it is reached (`/te`, the menu's Options row, Free Placement Mode's More Features row), and the Set Key button's `ns:OpenKeyBindings`, which prints `CHAT_KEY_BINDINGS_IN_COMBAT` the same way.
-- **Refuse and retry:** every automatic cast and the binding go through `ns.CanCast()`, false in combat. The ticker and form-leave restore retry next tick, `TryRecastPersistent` through `ScheduleRecast`, the post-resurrection recast after `RECAST_DEBOUNCE_SECONDS`, the hunt after `HUNT_RETRY_SECONDS`. The Cycle binding waits for the next press; the two Toggle bindings only switch a setting and cast nothing.
+- **Refuse and retry:** every automatic cast goes through `ns.CanCast()`, false in combat, except Farm Mode's cycle and its Cycle binding, which go through `ns.CanFarmCast()`: the same all-clear, but combat refuses only while `farmPauseCombat` is set (Safety Conditionals' In Combat off). The ticker and form-leave restore retry next tick, `TryRecastPersistent` through `ScheduleRecast`, the post-resurrection recast after `RECAST_DEBOUNCE_SECONDS`, the hunt after `HUNT_RETRY_SECONDS`. The Cycle binding waits for the next press; the two Toggle bindings only switch a setting and cast nothing.
 - **Drop, never replay:** a target picked in combat never starts a hunt; a Come & Get It draft in combat is discarded.
 - **Secret values** on WoW Forever, below.
 
@@ -156,7 +157,7 @@ No secure frames, no macros, no `PLAYER_REGEN_ENABLED`: nothing defers behind a 
 - **Names are never stored.** Spell names and icons come from `C_Spell` at runtime; a nil name filters the ID out of every list. The `ns.Get*Name*` helpers in `Features/Utilities.lua` return `""`, never typed text, while a record is cold.
 - **Player states** (`ns.GetPlayerStates`): a frame-scoped memo keyed on `GetTime()`. Recomputed unstamped while `ns.db` is nil; `ns:ApplyProfile` and the menu's condition toggles call `ns.InvalidatePlayerStates()`.
 - **Farm cycle** (`Features/Farm-Mode.lua`): below.
-- **No item cache.** `ns.IsFishingPoleEquipped` uses `C_Item.GetItemInfoInstant`, which never comes back cold. The Come & Get It Example's herb name (`C_Item.GetItemNameByID`) shows `SAMPLE_LOADING_ITEM` with the ID, requests the item, sets a waiting flag, and redraws that panel when `ns.OnItemInfoReceived` sees `ns.SAMPLE_HERB_ITEM_ID` arrive.
+- **No item cache.** `ns.IsFishingPoleEquipped` uses `C_Item.GetItemInfoInstant`, which never comes back cold. The Come & Get It Example's herb name (`C_Item.GetItemNameByID`) shows `LOADING_ITEM` with the ID, requests the item, sets a waiting flag, and redraws that panel when `ns.OnItemInfoReceived` sees `ns.SAMPLE_HERB_ITEM_ID` arrive.
 
 ### Secret Values
 
@@ -176,9 +177,9 @@ No secure frames, no macros, no `PLAYER_REGEN_ENABLED`: nothing defers behind a 
 
 ### Settings Refresh
 
-- `ns.RefreshSettings()` (`Features/Utilities.lua`) is where every settings change ends: `NotifyChange` on every `ns.OPTIONS_REGISTRY` panel, then `ns.RefreshMenu()`. Every panel setter, every menu row and button click (the kit's `afterChange`), the Toggle bindings (`ns.RunMenuJob`), `ns.ClearTracking` and `ns:ApplyProfile` call it.
+- `ns.RefreshSettings()` (Options-Kit) is where every settings change ends: `NotifyChange` on every `ns.OPTIONS_REGISTRY` panel, then `ns.RefreshMenu()`. Every panel setter, every menu row and button click (the kit's `afterChange`), the Toggle bindings (`ns.RunMenuJob`), `ns.ClearTracking` and `ns:ApplyProfile` call it.
 - AceConfig re-evaluates a widget's dynamic `name`, `get` and `hidden` only on a redraw, and the menu redraws only when told: a writer that skips it leaves both showing the old value.
-- `UPDATE_BINDINGS` and the sample herb's load notify only their own panel.
+- The sample herb's load notifies only its own panel.
 
 ### Persistent Tracking
 
@@ -193,16 +194,17 @@ No secure frames, no macros, no `PLAYER_REGEN_ENABLED`: nothing defers behind a 
 
 ### Farm Mode
 
-- **Tick:** `ns.RunFarmLogic()` (`Features/Farm-Mode.lua`), in order: `ns.HandleFlightState`; re-resolve the pause reason and refresh only on change (above every hold, so the status stays honest); stop without `ns.db`, or with Farm Mode off and no run to wind down (`wasFarming` clear); hold for an options panel, a blocking window (`ns.IsFarmHeldByWindow`), an attackable target, any other tooltip, the own menu; hold while standing still; **form-leave restore**; Farm Mode off; restricted zone; not in a farm state or `ns.CanCast()` refuses; empty cycle; run start (zoom out, end any hunt); cast; set `wasFarming`.
-- **Form-leave restore** runs ahead of the Farm Mode and restricted-zone gates, so switching Farm Mode off mid-run or dismounting in town still restores the ability. `wasFarming` stays set until the restore reports done; a temporary refusal retries next tick.
+- **Tick:** `ns.RunFarmLogic()` (`Features/Farm-Mode.lua`), in order: `ns.HandleFlightState`; re-resolve the pause reason and refresh only on change (above every hold, so the status stays honest); stop without `ns.db`, or with Farm Mode off and no run to wind down (`wasFarming` clear); hold for an options panel, then the own menu, a blocking window (`ns.IsFarmHeldByWindow`), an attackable target (`farmPauseTarget`), any other tooltip (`farmPauseTooltip`); **form-leave restore**, only while moving; Farm Mode off, or standing still with `farmPauseStandingStill`; a zone hold (`ns.GetFarmZoneHold`); not in a farm state or `ns.CanFarmCast()` refuses; empty cycle; run start (zoom out, end any hunt); cast; set `wasFarming`.
+- **Form-leave restore** runs ahead of the Farm Mode and Safety Conditionals gates, so switching Farm Mode off mid-run or dismounting in town still restores the ability. `wasFarming` stays set until the restore reports done; a temporary refusal retries next tick.
 - **Cast step:** a one-entry cycle recasts only when not provably up and not in flight (how an outside cancel gets noticed). Longer cycles go through `ns.AdvanceFarmCycle()`, which skips an entry equal to `lastCastSpell` and is shared with the binding.
-- **`ns.CanCast()`** (`Features/Utilities.lua`): dead or ghost, stealthed, casting or channeling, combat, loot window open, something on the cursor. A cast ends a channel, closes a Classic loot window, and drops a cursor item.
+- **`ns.CanCast()`** (`Features/Utilities.lua`): dead or ghost, stealthed, casting or channeling, combat, loot window open, something on the cursor. A cast ends a channel, closes a Classic loot window, and drops a cursor item. `ns.CanFarmCast()` beside it is the cycle's copy, combat dropped while `farmPauseCombat` is off; its in-combat list repeats every other condition, so a new one goes in both.
+- **Safety Conditionals:** seven `farmPause*` profile keys (resting, dungeons, battlegrounds, combat, target, tooltip, `farmPauseForWindows`), plus `farmPauseStandingStill`, which the options and the menu show last under Movement Conditionals. Each key saves whether Farm Mode **pauses** there, default true; every switch shows the opposite (On = keeps cycling), through `PauseToggle` (`Options/Options-Farm-Mode.lua`) and `FARM_PAUSES`/`SafetyRows` and `MovementRows` (`Features/Minimap-Menu.lua`). None is gated by class. Each matching pause reason reports only while its key is set.
 - **Farm states:** `ns.GetPlayerStates()` returns `(isCat, isFarming, movementState)`. States: `taxi` (never farming), `mounted`, `travelForms`, `cheetah`, `pack`, `ghostWolf`, `foot`, checked in that order. `ns.MOVEMENT_STATE_TOGGLES`, `ns.MOVEMENT_STATE_CLASS`, `ns.CLASS_STATE_ORDER` (`Data/Data.lua`) tie each to its toggle, class, and place in the on-foot reason. Cat Form counts as `foot`; `isCat` only gates Cat Form tracking. No Eagle Eye state: a cast ends that channel.
 - **Cycle cache:** `BuildCycleCache` sorts every enabled, known `farmCycleSpells` entry, Cat Form tracking only in Cat Form, plus the resolved persistent spell once when `farmIncludePersistent` is on (a duplicate would double its airtime). It records the Cat Form state it was built for; `EnsureCycleCache` rebuilds on change. `ns.InvalidateFarmCache()` on `SPELLS_CHANGED`, entering the world, main-hand change, profile change, hunt change, pick or clear, and every relevant toggle. `ns.GetFarmCycleCount` and `ns.GetFarmCycle` (a copy, for Diagnostics) are the outside readers.
 - **Pause reporting:** `ns.GetFarmPauseReason()` (`Features/Farm-Pause-Reporting.lua`) returns a locale key and, for movement reasons, the state whose buff the sentence names; `ns.FormatFarmPauseReason` fills names. Nil while Farm Mode is off. Settled reasons first (dead, taxi, instance, resting, empty cycle via `ns.GetEmptyCycleKind`, movement), transient ones only while farming. Each pairing is one precomposed key.
 - **The own menu holds but is never a reason.** Opening the menu is how the player reads Farm Mode Status, so the status names what Farm Mode would be doing apart from the menu. `ns.IsTooltipShowing` ignores a `GameTooltip` owned by a menu row (`ns.IsMenuFrame`); `ns.IsOwnMenuShowing` is checked only by the tick.
-- **Holds vs `ns.CanCast()`:** options panel, window, tooltip, own menu, target and standing still are tick holds; they stop the cycle but not the binding. A `ns.CanCast()` condition stops both.
-- **Window and panel checks:** `ns.IsBlockingWindowOpen` sweeps `UIPanelWindows` plus `EXTRA_BLOCKING_FRAMES`. The tick and the pause reason ask `ns.IsFarmHeldByWindow`, which skips the sweep while `farmPauseForWindows` (Pause While a Window Is Open) is off; the options window holds either way, through its own check. `ns.IsOptionsPanelOpen` (`Options/Options.lua`) reads `IsVisible()` live across every frame `Register` captured.
+- **Holds vs `ns.CanFarmCast()`:** options panel, window, tooltip, own menu, target, standing still and the zone holds are tick holds; they stop the cycle but not the binding. A `ns.CanFarmCast()` condition stops both.
+- **Window and panel checks:** `ns.IsBlockingWindowOpen` sweeps `UIPanelWindows` plus `EXTRA_BLOCKING_FRAMES`. The tick and the pause reason ask `ns.IsFarmHeldByWindow`, which skips the sweep while `farmPauseForWindows` is off (Safety Conditionals' While a Window Is Open on); the options window holds either way, through its own check. `ns.IsOptionsPanelOpen` (Options-Kit) reads `IsVisible()` live across every frame `Kit.RegisterPanel` captured.
 - **Cycle Speed:** `ns.FARM_INTERVAL_MIN`, `_MAX` and `_STEP` (`Features/Farm-Mode.lua`) are the one range, read by the options dropdown's choices and the menu's `FLYOUTS.speed`; both count in half-seconds. `ns.FormatFarmInterval` is the one number format. `ns.SetFarmInterval` (the flyout's writer) snaps to the step, clamps, and restarts the ticker; the dropdown writes a listed choice and restarts it itself.
 - **Mini-map zoom:** `ZoomMinimapOutForRun` on the run's first casting tick only; never puts the player's zoom back; re-enables zoom-in and disables zoom-out on whichever button pair the client has.
 - **Cat Form tracking:** `ns.CAT_FORM_ONLY` (`Features/Utilities.lua`). Gated in `ns.CastTracking`, `BuildCycleCache`, `ns.GetEmptyCycleKind`, the form-leave restore, the post-resurrection recast and `ns.UpdateIcon`; never a Persistent Tracking pick in the menu (the Cat Form override covers it); absent from `ns.CREATURE_TYPE_DATA`.
@@ -216,9 +218,9 @@ No secure frames, no macros, no `PLAYER_REGEN_ENABLED`: nothing defers behind a 
 
 ### Restricted Zones
 
-- `ns.GetRestrictedKind()` (`Features/Utilities.lua`): `"instance"` for `IsInInstance()` or an instance map ID (eighth return of `GetInstanceInfo`) in `ns.RESTRICTED_MAP_IDS`; `"resting"` for `IsResting()`. `ns.IsRestrictedZone` and the pause reason share it.
-- Deliberately simple: no city or battleground tables. Farm Mode pauses wherever resting is set and reacts only as fast as the client sets it. `Features/Core.lua` cites this section.
-- `ns.IsOutInTheWorld()` adds "not on a taxi", for Automatic Target Tracking.
+- `ns.GetFarmZoneHold()` (`Features/Utilities.lua`), Farm Mode only (the tick and `ns.GetFarmPauseReason`, which reports dungeon and battleground alike as `FARM_PAUSED_INSTANCE`): `"battleground"` for a pvp or arena instance, `"dungeon"` for any other instance or an instance map ID (eighth return of `GetInstanceInfo`) in `ns.RESTRICTED_MAP_IDS`, `"resting"` for `IsResting()`, each only while its Safety Conditionals switch is off.
+- Deliberately simple: no city or battleground tables. Farm Mode pauses wherever resting is set (while In Towns & Inns is off), battlegrounds are told apart only by `IsInInstance`'s instance type, and it reacts only as fast as the client sets it. `Features/Core.lua` cites this section.
+- `ns.IsOutInTheWorld()`, Automatic Target Tracking's own rule: not on a taxi and not `IsResting()`. Instances count; it never reads Farm Mode's holds or switches.
 
 ### Automatic Target Tracking
 
@@ -226,7 +228,7 @@ No secure frames, no macros, no `PLAYER_REGEN_ENABLED`: nothing defers behind a 
 - Keyed by creature type ID (`UnitCreatureType`'s second return, locale-proof). `ns.CREATURE_TYPE_SPELLS` is built from `ns.CREATURE_TYPE_DATA`; `ns.GetCreatureTypeSpell` returns the first known candidate.
 - `ns.OnPlayerTargetChanged` bails: feature off; not out in the world, or in combat; no living attackable target, or a player; no known candidate; same hunt. Otherwise set the hunt and cast at once.
 - Each hunt change bumps `huntGeneration` (retiring old retries), invalidates the farm cache, refreshes the icon. The cast skips while farming without `farmIncludePersistent`.
-- Ends only at a context break, via `ns.EndHunt(restorePersistent)`: a Farm Mode run starting, resting, a restricted zone, a flight (`ns.HandleFlightState`, restore after landing), a menu pick, Clear Tracking, the feature off (`ns.SetTargetTracking`, behind the switch, the menu row and its click), a profile change. Run start, pick and Clear pass false; they set tracking themselves.
+- Ends only at a context break, via `ns.EndHunt(restorePersistent)`: a Farm Mode run starting, resting, a flight (`ns.HandleFlightState`, restore after landing), a menu pick, Clear Tracking, the feature off (`ns.SetTargetTracking`, behind the switch, the menu row and its click), a profile change. Run start, pick and Clear pass false; they set tracking themselves.
 
 ### Come & Get It
 
@@ -237,16 +239,16 @@ No secure frames, no macros, no `PLAYER_REGEN_ENABLED`: nothing defers behind a 
 - **Write** `ChatFrameUtil.OpenChat(command .. " " .. line, ChatFrame1)`, skipped while the player is typing; cooldown stamped only after an open. Over `ns.CHAT_MESSAGE_MAX_LENGTH` bytes prints `CHAT_TOO_LONG` but opens whole, measured without the command.
 - **Draft shape:** `/1 Hey Miners! Rich Thorium Vein at 25, 54 in Eastern Plaguelands.` Each `MSG_FORMAT_*` body has four `%s`: node, x, y, zone. No marker, no add-on name: it is the player's line.
 - **Channels:** `ns.OUTPUT_CHANNELS` (`Data/Data.lua`) drives the command lookup, the dropdown and the Example line. Blizzard channels label with `labelGlobal`; Local uses `labelKey`. A stale saved key falls back to `ns.DEFAULT_OUTPUT_CHANNEL`.
-- **Example line** (`Options/Options-Come-and-Get-It.lua`): the herb draft as it would land in the picked channel, built with the same `ns:BuildAnnounceMessage`, the channel's chat color and `prefixGlobal`, and `ns.SAMPLE_HERB_ITEM_ID`. `RenderExample` returns only the chat line; `ns.OptionsExample` draws the Example label and indents the line under it.
-- The Default Output note under the dropdown is on the panel by exception (README-Notes → Default Output note).
+- **Example line** (`Options/Options-Come-and-Get-It.lua`): the herb draft as it would land in the picked channel, built with the same `ns:BuildAnnounceMessage`, the channel's chat color and `prefixGlobal`, and `ns.SAMPLE_HERB_ITEM_ID`. `RenderExample` returns only the chat line; `Kit.Example` draws the Example label and indents the line under it.
+- Default Output is a `Kit.LabelRow` whose helper line, under the dropdown, says Local (/1) only reaches players on your layer.
 
 ### Mini-map Menu
 
 `Features/Minimap-Menu.lua` builds the entries; Menu-Kit v2's `Kit.CreateMenu` draws, places, opens, closes and redraws them and routes the launchers' clicks. Every row is a plain click, so a controller cursor reaches everything.
 
 - **Blocks:** header (name, version), then per feature `Kit.FeatureBlock`: a gold title with its state on the right, a white `MENU_*_DESCRIPTION` line, any note, any rows of its own, a blue Toggle row (tooltip from its Enable option), any rows after it. Then `Kit.MoreFeatures` and `Kit.OptionsRow`.
-    - **Persistent Tracking:** On/Off. Known abilities as choice rows inside the block (never Cat Form tracking; works with the feature off); Toggle goes through `ns.SetPersistentTracking`; Clear Tracking after Toggle while something is picked or tracked, carrying `click = "RightButton"`. Flyout: the overrides whose spell this character knows, while on.
-    - **Farm Mode:** Active, Paused or Off; while paused, a `MENU_FARM_PAUSED_REASON` note under the description. Flyout while on: Farm Mode Status and its reason note, Tracking Now (`ns.GetActiveTrackingSpell()`), the Cycle Speed value row opening `FLYOUTS.speed` (its choices, a third level), Include Persistent Tracking Ability, known abilities (Cat Form tracking included), conditions (`ns.KnowsMovementState`), Silence Sounds, Zoom Mini-map Out, Pause While a Window Is Open.
+    - **Persistent Tracking:** On/Off. Known abilities as choice rows inside the block (never Cat Form tracking; works with the feature off); Toggle goes through `ns.SetPersistentTracking`; Clear Tracking after Toggle while something is picked or tracked, carrying `click = "RightButton"`; the kit names that click on its right from `Kit.SetText`'s `clicks`. Flyout: the overrides whose spell this character knows, while on.
+    - **Farm Mode:** Active, Paused or Off; while paused, a `MENU_FARM_PAUSED_REASON` note under the description. Flyout while on: Farm Mode Status and its reason note, Tracking Now (`ns.GetActiveTrackingSpell()`), the Cycle Speed value row opening `FLYOUTS.speed` (its choices, a third level), Include Persistent Tracking Ability, known abilities (Cat Form tracking included), a Movement Conditionals and a Safety Conditionals row, each opening its own flyout (`FLYOUTS.movement`, `FLYOUTS.safety`, a third level) and counting its switches Off | On on its right (`CountText`, the rows built once for both), Silence Sounds, Zoom Mini-map Out. Movement's class rows need `ns.KnowsMovementState`; While Standing Still closes it.
     - **Automatic Target Tracking:** shown only when `ns.KnowsHuntAbility()`; no flyout; Toggle goes through `ns.RunMenuJob("target")`.
     - **More Features:** the kit's row, its right side counting On and Off, its flyout one switch per `ns.FEATURES` entry without `block` (Come & Get It, Free Placement Mode). A switch goes through the feature's `apply`; an entry with `opensOptions` opens that panel and closes the menu instead (README-Notes → Free Placement Mode opens options).
 - **Jobs:** `JOBS` holds what a row and a key binding share (clear, farm, target). `ns.RunMenuJob(key)` runs one, then `ns.RefreshSettings()`; the Farm Mode and Target Tracking Toggle rows and both Toggle bindings call it, so neither can drift.
@@ -270,24 +272,23 @@ No secure frames, no macros, no `PLAYER_REGEN_ENABLED`: nothing defers behind a 
 
 ### Key Bindings
 
-- `TRACKINGEYE_CYCLE_FARM_ABILITY` → `TrackingEye_CycleFarmAbility` → `ns.AdvanceFarmCycle()`. Manual: not gated on `farmMode`, but obeys `ns.CanCast()`. An empty cycle prints its reason from `EMPTY_CYCLE_MESSAGES`, keyed by `ns.GetEmptyCycleKind`.
+- `TRACKINGEYE_CYCLE_FARM_ABILITY` → `TrackingEye_CycleFarmAbility` → `ns.AdvanceFarmCycle()`. Manual: not gated on `farmMode`, but obeys `ns.CanFarmCast()`. An empty cycle prints its reason from `EMPTY_CYCLE_MESSAGES`, keyed by `ns.GetEmptyCycleKind`.
 - `TRACKINGEYE_TOGGLE_FARM_MODE` and `TRACKINGEYE_TOGGLE_TARGET_TRACKING` → `ns.RunMenuJob("farm")` / `("target")`: the menu's Farm Mode and Target Tracking Toggle jobs, nothing of their own.
 - General's Key Bindings section has one row per `KEY_BINDINGS` entry (`Options/Options-General.lua`): the bound key and a Set Key button. `ns:OpenKeyBindings` tries `Settings.KEYBINDINGS_CATEGORY_ID`, then the Settings category list by title, then `KeyBindingFrame`, then prints `KEY_BINDINGS_LOCATION`.
 - `Bindings.xml`: root element `<Bindings>`, `category` attribute draws the list section.
 
 ### Options Panels
 
-- **Features:** `ns.FEATURES` (`Options/Options-Utilities.lua`) lists every feature once, in the order the root panel's Features section, the panel tree and the menu draw them. Each names its store (`profile` or `global`), setting, menu name, Enable caption and description, and `apply`; `block` makes it a menu block, `opensOptions` names the panel its More Features row opens.
+- **Features:** `ns.FEATURES` (`Options/Options-Utilities.lua`) lists every feature once, in the order the root panel's Features section, the panel tree and the menu draw them. Each names its store (`profile` or `global`), setting, menu name, Enable caption and description, and `apply`; `icon` leads its root-panel switch, `block` makes it a menu block, `gate` says whether this character can use it, `opensOptions` names the panel its More Features row opens.
 - **Panels,** registered in `ns.RegisterOptionsPanels()` after `AceDB:New` (the Profiles builder reads `ns.db`): the root (intro, Welcome Message, Mini-map Button with Use the Default Tracking Button, Features, Key Bindings, /Commands), then one panel per feature in `ns.FEATURES` order (Farm Mode with its Abilities sub-panel), then Profiles, Feedback & Support, Diagnostic Tools. Names from `ns.OPTIONS_REGISTRY`.
-- `Register` keeps each panel's frame (for `ns.IsOptionsPanelOpen`) and category ID (for the opener) by registry key, so a new panel needs no other list.
+- `Kit.RegisterPanel`, called in tree order, keeps each panel's frame (for `ns.IsOptionsPanelOpen`) and category ID (for the opener) by registry key, so a new panel needs no other list.
 - Every feature panel opens with its description, then its switch, then its settings, which hide while it is off.
-- **Feature switches:** General's Features section carries every switch, two to a line, each pair its own unnamed inline group (`ns.OptionsFeatureSwitchRows`). The same switch also heads the feature's own panel. Both copies come from `ns.OptionsFeatureSwitch`: one caption, one tooltip, one setter (the feature's `apply`, then `ns.RefreshSettings()`).
-- A sub-panel nests under its feature's panel by the category ID that panel's registration returned, and its title names the parent (`ns.SubPanelTitle`: "Farm Mode > Abilities"); the tree label is the plain name. Nothing on it hides while the feature is off.
-- The opener takes an `ns.OPTIONS_REGISTRY` key (`ns:OpenOptionsPanel("FreePlacement")`) and opens that panel by the category ID captured at registration; no key opens the root. `AceConfigDialog:Open` only when `AddToBlizOptions` returned no category ID.
-- `ns.OptionsSubRow`: one unnamed inline group per sub-option, toggles sized with slack, `hidden` on the group. Label-beside-control rows pair `ns.OptionsRowLabel` with an unnamed control totaling `ns.OPTIONS_ROW_WIDTH`. A helper line under a field sits in the control column behind a blank `ns.OptionsRowLabel` cell. Cycle Speed and Free Placement's Icon Shape, Icon Scale and Icon Position are such sub-rows under their feature's switch; their label is `ns.OPTIONS_LABEL_WIDTH` less `ns.OPTIONS_SUB_INDENT_WIDTH` and their control `ns.OPTIONS_CONTROL_WIDTH`, so the controls line up with every page's (`Data/Data.lua`). The Key Bindings rows take the full label width for the same reason.
-- **Status lines:** `ns.OptionsStatusLine(getText, order)` is a silver line that shows only while something elsewhere changes what the page does (`getText` returns nil to hide it); `ns.OptionsStatusName` golds the feature name inside it. Used on Farm Mode > Abilities while Farm Mode is off, and under General's Enable Mini-map Button while the character knows no tracking ability (`ns.HasTrackingAbility`, the button stays hidden) or Free Placement Mode is on.
-- **Example:** `ns.OptionsExample(order, hidden, getLines)`: spacer, the silver Example label, then the line (or lines, a blank line apart) indented as a sub-option, redrawn every draw.
-- Both helpers draw as Options-Kit's `Kit.StatusLine` and `Kit.Example` do, so moving onto Options-Kit swaps them one for one.
+- **Feature switches:** General's Features section carries every switch, two to a line, each its feature's `icon` then its name alone (`Kit.FeatureSwitch` laid out by `Kit.Pairs`, since `Kit.FeatureSwitches` draws no icon). The same switch, captioned Enable, heads the feature's own panel. Both copies come from `Kit.FeatureSwitch`: one tooltip, one setter (the feature's `apply`, then `ns.RefreshSettings()`).
+- A sub-panel nests under its feature's panel: `Kit.RegisterPanel`'s fourth argument names the parent's registry key, and the kit nests by the category ID it captured for it. Its title names the parent (`Kit.SubPanelTitle`: "Farm Mode > Abilities"); the tree label is the plain name. Nothing on it hides while the feature is off.
+- The opener (Options-Kit) takes an `ns.OPTIONS_REGISTRY` key (`ns:OpenOptionsPanel("FreePlacement")`) and opens that panel by the category ID captured at registration; no key opens the root. `AceConfigDialog:Open` only when `AddToBlizOptions` returned no category ID.
+- **Rows** come from Options-Kit, which owns the grid (`Kit.ROW_WIDTH`, `Kit.LABEL_WIDTH`, `Kit.CONTROL_WIDTH` and the rest). Persistent Tracking's overrides and Farm Mode's Silence and Zoom are `Kit.SubToggleRow`s; Cycle Speed and Free Placement's Icon Shape and Icon Size are `Kit.SubLabelRow`s; Icon Position is a `Kit.SubRow` so its Reset button keeps its name. The Key Bindings rows are `Kit.Row`s led by a `Kit.Label` at the label width, so each key starts in the control column.
+- **Status lines:** `Kit.StatusLine(getText, order)` is a silver line that shows only while something elsewhere changes what the page does (`getText` returns nil to hide it); `ns.OptionsStatusName` golds the feature name inside it. Used on Farm Mode > Abilities while Farm Mode is off, and under General's Enable Mini-map Button while the character knows no tracking ability (`ns.HasTrackingAbility`, the button stays hidden) or Free Placement Mode is on.
+- **Example:** `Kit.Example(order, hidden, getLines)`: spacer, the silver Example label, then the line (or lines, a blank line apart) indented as a sub-option, redrawn every draw.
 - Cycle Speed's dropdown needs `CYCLE_SORTING`, or "10" sorts before "2". Its `get` shows the default for a stored value that isn't a choice, while the ticker keeps the stored one.
 - Every class sees every option (profiles can be shared); only flavor-missing data hides a row.
 
@@ -295,7 +296,7 @@ No secure frames, no macros, no `PLAYER_REGEN_ENABLED`: nothing defers behind a 
 
 - `enUS.lua` is the source; `07 - Localization Review.md` owns the other ten files.
 - Keys reached indirectly, which a search for `L["` reports as unused: `MSG_FORMAT_*` (`mapping.formatKey`), `OPTIONS_OUTPUT_CHANNEL1` (`labelKey`), every `FARM_PAUSED_*` (returned by `ns.GetFarmPauseReason`), `EMPTY_CYCLE_MESSAGES`, the `name`/`caption`/`desc` keys in `ns.FEATURES`, the `KEY_BINDINGS` table in `Options/Options-General.lua`, `PARAGRAPHS` and `LINKS` in `Options/Options-Feedback-Support.lua`.
-- `SAMPLE_EXAMPLE` is a bare label; `ExampleLabel` (`Options/Options-Utilities.lua`) strips any trailing colon, ASCII or full-width, a translation adds.
+- `SAMPLE_EXAMPLE` is a bare label, handed to Options-Kit through `Kit.SetText` with `LOADING_ITEM`, `CHAT_OPTIONS_IN_COMBAT` and `OPTIONS_RESET`; the kit strips any trailing colon, ASCII or full-width, a translation adds.
 - `MATCH_*` must equal what the client prints, or herb and ore detection silently stops in that locale (README-Notes → Typed herb and ore match words).
 - Creature types are matched by ID and never named; Automatic Target Tracking has no keys.
 - Not localized: `ns.DiagnosticsStrings`, `ns.OPTIONS_REGISTRY`, `Bindings.xml`'s `category`.
@@ -304,28 +305,30 @@ No secure frames, no macros, no `PLAYER_REGEN_ENABLED`: nothing defers behind a 
 
 - `Diagnostics/Manifests.lua` holds the add-on's surface: `ns.DIAGNOSTIC_API_CHECKS` (both halves of every compatibility pair, so a `[FAIL]` names the branch taken, plus the menu's own reads: cursor, `UISpecialFrames`, Shift, spell tooltip), the four context reports (Player & Spell, Persistent Tracking, Farm Mode, Come & Get It), `ns.DIAGNOSTIC_NAME_LOOKUPS`, `ns.DIAGNOSTIC_DATA_SOURCES`, and `ns.GetItemStats`.
 - Probes read through the features' own accessors, and print every `ns.CanCast()` condition (`AddCanCastLine`) and the secret restrictions in force. The Persistent Tracking and Farm Mode reports print each binding's key, and the Farm Mode report prints `farmPauseForWindows` beside the window hold; the Display report checks the menu is loaded and wired to the launcher (`ns.HandleMenuClick`), and that Escape closes it.
+- File-local state reaches the reports only through read-only getters beside it: `ns.GetRecastPendingState` and `ns.GetFlightRestoreState` (Persistent Tracking report), `ns.GetCycleMutedValue` and `ns.GetFarmTickerState` (Farm Mode), `ns.GetLastAnnounceTime` (Come & Get It, against `ns.ANNOUNCE_COOLDOWN`), `ns.IsBlizzardTrackingHooked` (Display, `Diagnostics/Settings-Reports.lua`). The Farm Mode report also prints the zone hold, `ns.CanFarmCast()` and every saved `farmPause*` key, as saved (the switches show the opposite).
 - Data sources: one entry per data file label (`Spells`, `Zones`, `Game-IDs`). The Game-IDs entry names `SAMPLE_HERB_ITEM_ID` directly: the validator's `CollectIds` (`Diagnostics/Validate-Data.lua`) reads a number as a one-row table keyed by its constant's name.
 - Event log: both firehoses, `UI_ERROR_MESSAGE` and `GET_ITEM_INFO_RECEIVED`, are in `ns.MESSAGE_ID_FILTERED_EVENTS`. `ns:SuppressUncorrelatedMessage` logs a firing in full when its event's `CORRELATED` check (`Diagnostics/Event-Log.lua`) accepts it (`ns.MatchError` for an error, `ns.SAMPLE_HERB_ITEM_ID` for an item load), and folds the rest into per-ID counters.
 
 ## Files That Change Together
 
 - **New tracking spell:** a `ns.TRACKING_SPELLS` row in each `Data/{Game}/Spells-{Game}.lua` whose client has it; optionally `ns.FARM_CYCLE_DEFAULTS` (reaches existing characters), a `ns.CREATURE_TYPE_DATA` candidate, `ns.CAT_FORM_ONLY` in `Features/Utilities.lua`, a `ns.FARM_ABILITY_CLASSES` row for a new class source (and `ns.CLASS_COLORS` past Wrath); `SENTENCE_SPELL_KEYS` in `Diagnostics/Manifests.lua` only if one of our sentences names it (Game Names lists every other tracking spell on its own).
-- **New feature:** an `ns.FEATURES` row (`block` or not, `opensOptions` if its settings need the panel); its `ns.DATABASE_DEFAULTS` key; its panel builder, an `ns.OPTIONS_REGISTRY` key and a `RegisterChild` call in feature order; a `Kit.FeatureBlock` call in `BuildMainEntries` when `block` (without it, `Kit.MoreFeatures` picks it up); `Locales/enUS.lua`; a context report.
-- **New Farm Mode condition:** `ns.MOVEMENT_STATE_TOGGLES`, `ns.MOVEMENT_STATE_CLASS`, `ns.CLASS_STATE_ORDER` (`Data/Data.lua`); `ns.MOVEMENT_BUFF_SPELLS` rows per folder; buff set, `MOVEMENT_STATE_BUFFS`, `ScanMovementBuffs` (and its last-scan values), `ComputePlayerStates` (`Features/Utilities.lua`); the toggle default; `FOOT_REASONS`, `STATE_OFF_REASONS`, `STATE_NAMED_REASONS` (`Features/Farm-Pause-Reporting.lua`); the reason keys and option strings in `Locales/enUS.lua`; a `ConditionToggle` (`Options/Options-Farm-Mode.lua`); a `Condition` row in `FLYOUTS.farm` (`Features/Minimap-Menu.lua`); the Farm Mode Context report.
-- **New pause reason:** the key in `Locales/enUS.lua`; its place in `ns.GetFarmPauseReason`; the matching tick hold or `ns.CanCast()` condition; a new `ns.CanCast()` condition also in `AddCanCastLine`.
+- **New feature:** an `ns.FEATURES` row (`block` or not, `opensOptions` if its settings need the panel); its `ns.DATABASE_DEFAULTS` key; its panel builder, an `ns.OPTIONS_REGISTRY` key and a `Kit.RegisterPanel` call in feature order; a `Kit.FeatureBlock` call in `BuildMainEntries` when `block` (without it, `Kit.MoreFeatures` picks it up); `Locales/enUS.lua`; a context report.
+- **New Farm Mode condition:** `ns.MOVEMENT_STATE_TOGGLES`, `ns.MOVEMENT_STATE_CLASS`, `ns.CLASS_STATE_ORDER` (`Data/Data.lua`); `ns.MOVEMENT_BUFF_SPELLS` rows per folder; buff set, `MOVEMENT_STATE_BUFFS`, `ScanMovementBuffs` (and its last-scan values), `ComputePlayerStates` (`Features/Utilities.lua`); the toggle default; `FOOT_REASONS`, `STATE_OFF_REASONS`, `STATE_NAMED_REASONS` (`Features/Farm-Pause-Reporting.lua`); the reason keys and option strings in `Locales/enUS.lua`; a `ConditionToggle` (`Options/Options-Farm-Mode.lua`); a `Condition` row in `MovementRows` (`Features/Minimap-Menu.lua`); the Farm Mode Context report.
+- **New Safety Conditionals switch:** a `farmPause*` profile default (true = pauses) in `ns.DATABASE_DEFAULTS`; its check in the tick, `ns.GetFarmZoneHold` or `ns.CanFarmCast`; the matching pause reason gated on the same key in `ns.GetFarmPauseReason`; a `PauseToggle` (`Options/Options-Farm-Mode.lua`); a `FARM_PAUSES` row (`Features/Minimap-Menu.lua`); its `OPTIONS_FARM_ALLOW_*` caption and `_DESCRIPTION` in `Locales/enUS.lua`; the Farm Mode Context report's pauses line.
+- **New pause reason:** the key in `Locales/enUS.lua`; its place in `ns.GetFarmPauseReason`; the matching tick hold or `ns.CanCast()` condition; a new `ns.CanCast()` condition also in `ns.CanFarmCast()`'s in-combat branch and `AddCanCastLine`.
 - **New setting:** `ns.DATABASE_DEFAULTS` key in the right scope; the panel widget, its `set` ending in `ns.RefreshSettings()`; `ns:ApplyProfile` if applied imperatively; `ns.InvalidateFarmCache()`/`ns.TryRecastPersistent()` in its `set` if it changes the cycle or the resolver; the feature's menu flyout, with the same side effects; `Locales/enUS.lua`; the feature's context report; a migration if it reshapes an existing key.
 - **New key binding:** a `<Binding>` in `Bindings.xml`; its global function and `BINDING_NAME_*` in `Features/Key-Bindings.lua` (a menu row's job goes in `JOBS`, `Features/Minimap-Menu.lua`, and both call `ns.RunMenuJob`); both names in `.luacheckrc`'s globals; a `KEY_BINDINGS` row in `Options/Options-General.lua`; its `BINDING_*` and description keys in `Locales/enUS.lua`; its key in the feature's context report.
 - **New registered event:** `ns.EVENT_NAMES` (and `UNIT_FILTERED_EVENTS` if unit-scoped) and an `OnEvent` branch in `Features/Core.lua`; a firehose goes in `ns.DIAGNOSTIC_EVENT_EXCLUDE`, or in `ns.MESSAGE_ID_FILTERED_EVENTS` with a `CORRELATED` check (`Diagnostics/Event-Log.lua`).
 - **New Come & Get It node type:** an error-name constant in `Data/Data.lua` or a `MATCH_*` key; an entry in `ERROR_STRING_MAPPING` or `SKILL_MAPPING`; its `MSG_FORMAT_*` body; the Come & Get It Context report, `ns.DIAGNOSTIC_NAME_LOOKUPS` for a new error name, and Message Length's `CALLOUT_KEYS` (`Diagnostics/Localization-Reports.lua`).
 - **New output channel:** one `ns.OUTPUT_CHANNELS` row (`key` never renamed; `labelGlobal` and `prefixGlobal` checked on every client, or a `labelKey` in `Locales/enUS.lua`); the dropdown, Example line and Game Names pick it up on their own.
 - **New data table or file:** the same file in all seven `Data/{Game}/` folders, keeping the Vanilla and Discovery guards; a new file in every TOC's data block; an entry in `ns.DIAGNOSTIC_DATA_SOURCES`.
-- **New options panel:** an `ns.OPTIONS_REGISTRY` key, a `Register`/`RegisterChild` call in `ns.RegisterOptionsPanels`, and its file in every TOC's Options block.
+- **New options panel:** an `ns.OPTIONS_REGISTRY` key, a `Kit.RegisterPanel` call in `ns.RegisterOptionsPanels`, in tree order, and its file in every TOC's Options block.
 
 ## Saved Variables
 
 - `TrackingEyeDB`: the one SavedVariables table, owned by AceDB-3.0, read through `ns.db`.
 - **Model: Per-Character.** `AceDB:New` omits the third argument; each character gets its own profile, because the pick and the cycled abilities differ per character. **Reset Profile clears that character's tracking pick and per-character feature settings only**; `global` survives.
-    - `profile`: Persistent Tracking and its overrides, Farm Mode (toggle, interval, conditions, ability map, persistent entry, sound mute, window pause), Automatic Target Tracking.
+    - `profile`: Persistent Tracking and its overrides, Farm Mode (toggle, interval, Movement and Safety Conditionals, ability map, persistent entry, sound mute), Automatic Target Tracking.
     - `global`: presentation (LibDBIcon `minimap`, Free Placement and `freePos`, welcome, the Blizzard button takeover), Zoom Mini-map Out (it changes the shared mini-map), and Come & Get It (toggle, output channel).
 - `ns.FEATURES` records each feature's scope in `store`; the feature switches and the More Features rows read it from there.
 - **Seeding:** none in the Style Guide's list sense. `farmCycleSpells` is a settings map whose default is `ns.FARM_CYCLE_DEFAULTS`: AceDB fills any missing key at every load, so an added default reaches every character that never saved one, and only an explicit `false` survives.
@@ -362,7 +365,11 @@ No secure frames, no macros, no `PLAYER_REGEN_ENABLED`: nothing defers behind a 
 - **A countdown or Next Switch row in Farm Mode's flyout**: the cycle holds while the menu is open, so it would never come true.
 - **Cycle Speed limits typed anywhere but `ns.FARM_INTERVAL_*`**: the speed flyout and the dropdown disagree, and a stored value off the dropdown's choices shows blank there.
 - **Changing `ns.FARM_INTERVAL_STEP` off a half second**: the dropdown's choices and `FLYOUTS.speed` loop over `MIN * 2` to `MAX * 2` half-seconds times the step, so both lists come out wrong. Rewrite both loops with it.
-- **Checking `ns.IsBlockingWindowOpen` for a hold or a reason**: it ignores Pause While a Window Is Open. Ask `ns.IsFarmHeldByWindow`.
+- **Checking `ns.IsBlockingWindowOpen` for a hold or a reason**: it ignores Safety Conditionals' While a Window Is Open. Ask `ns.IsFarmHeldByWindow`.
+- **Reading a `farmPause*` key as the switch's state**: the key saves whether Farm Mode pauses; the switch shows the opposite. A getter or menu row that skips the `not` shows every switch flipped.
+- **A new `ns.CanCast()` condition missing from `ns.CanFarmCast()`'s in-combat branch**: the cycle and the Cycle binding cast through it in combat while In Combat is on. Add it to both.
+- **Gating a hold without its pause reason, or the reverse**: Farm Mode Status names a pause the cycle isn't holding for, or holds silently. Each `farmPause*` key gates both.
+- **Sharing Farm Mode's zone holds with Automatic Target Tracking**: a Safety Conditionals switch would start deciding when a hunt ends. Its rule is `ns.IsOutInTheWorld()` alone, and a hunt carries into an instance.
 - **Arming the cycle mute before the cast**: mutes sound for a cast that never happened. Cast first, arm second.
 - **Relying on the mute's timer**: `Sound_EnableSFX` outlives the session; keep the logout and switch-off restores and the `pcall`.
 - **`LibDBIcon:SetButtonIcon` for the icon fit**: its `ResetButtonIcon` errors when another add-on replaced the icon. Size `button.icon` directly.
@@ -380,7 +387,7 @@ No secure frames, no macros, no `PLAYER_REGEN_ENABLED`: nothing defers behind a 
 - **Expecting a new `ns.FARM_CYCLE_DEFAULTS` entry to reach only new characters**: it reaches every map without the key; say so in release notes.
 - **An imperatively applied setting missing from `ns:ApplyProfile`**: stale after a profile switch until `/reload`.
 - **Opening options by name**: AceConfigDialog aliases the name only on clients without `C_SettingsUtil.OpenSettingsPanel`; elsewhere the lookup is nil and the panel floats. Route by the captured category ID.
-- **Nesting a sub-panel by its parent's name**: AceConfigDialog maps only root names to IDs. Pass the category ID the parent's `RegisterChild` returned.
+- **Nesting a sub-panel by its parent's name**: AceConfigDialog maps only root names to IDs. Pass the parent's registry key to `Kit.RegisterPanel`, after the parent's own registration.
 - **Mutating `ns.BuildProfilesOptions()`'s table**: AceDBOptions shares `args` across every database, so the change leaks into every Ace3 add-on's Profiles panel.
 - **Reusing a retired locale key**: its stale translations win over the English fallback.
 - **An unsuffixed `TrackingEye.toc`, or `Bindings.xml` in a TOC**: the first loads under the wrong flavor; the second makes the UI parser reject the binding.

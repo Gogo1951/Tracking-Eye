@@ -60,7 +60,7 @@ ns.FARM_CYCLE_DEFAULTS = {
 How We Got the Data
 
 Last Validated
-	2026-11-13, Season of Discovery 1.15.9.70576
+	2026-12-05, wago.tools, Season of Discovery 1.15.9.71313
 
 Notes
 	- TRACKING_SPELLS holds every tracking ability a player can learn on this client: the hunter's eight Track spells, the druid's Track Humanoids, the warlock's Sense Demons, the paladin's Sense Undead, Find Herbs and Find Minerals from the gathering professions, and the Dwarf racial Find Treasure.
@@ -111,15 +111,15 @@ Wowhead
 	None.
 
 wago.tools
-	https://wago.tools/db2/SpellName?build=1.15.9.70576
-	https://wago.tools/db2/SpellEffect?build=1.15.9.70576
-	https://wago.tools/db2/SkillLine?build=1.15.9.70576
-	https://wago.tools/db2/SkillLineAbility?build=1.15.9.70576
-	https://wago.tools/db2/SpellLevels?build=1.15.9.70576
-	https://wago.tools/db2/SpellMisc?build=1.15.9.70576
-	https://wago.tools/db2/SpellDuration?build=1.15.9.70576
-	https://wago.tools/db2/CreatureType?build=1.15.9.70576
-	https://wago.tools/db2/ItemEffect?build=1.15.9.70576
+	https://wago.tools/db2/SpellName?build=1.15.9.71313
+	https://wago.tools/db2/SpellEffect?build=1.15.9.71313
+	https://wago.tools/db2/SkillLine?build=1.15.9.71313
+	https://wago.tools/db2/SkillLineAbility?build=1.15.9.71313
+	https://wago.tools/db2/SpellLevels?build=1.15.9.71313
+	https://wago.tools/db2/SpellMisc?build=1.15.9.71313
+	https://wago.tools/db2/SpellDuration?build=1.15.9.71313
+	https://wago.tools/db2/CreatureType?build=1.15.9.71313
+	https://wago.tools/db2/ItemEffect?build=1.15.9.71313
 
 QuestieDB
 	None.

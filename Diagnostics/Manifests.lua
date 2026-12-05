@@ -856,6 +856,21 @@ function ns:BuildPersistentContextReport()
 		ns.CAST_IN_FLIGHT_SECONDS
 	)
 	lines[#lines + 1] = string.format("  moving: %s (a recast waits until you move)", tostring(ns.IsPlayerMoving()))
+	local retryPending, eventPending, waitingForMove, resurrectPending, awaitingRes = ns.GetRecastPendingState()
+	lines[#lines + 1] = string.format(
+		"  waiting: timed retry=%s event recast=%s parked until you move=%s // resurrection recast=%s awaiting resurrection=%s",
+		tostring(retryPending),
+		tostring(eventPending),
+		tostring(waitingForMove),
+		tostring(resurrectPending),
+		tostring(awaitingRes)
+	)
+	local onTaxi, restoreAfterLanding = ns.GetFlightRestoreState()
+	lines[#lines + 1] = string.format(
+		"  flight as last seen: %s // recast on landing: %s",
+		tostring(onTaxi),
+		tostring(restoreAfterLanding)
+	)
 	AddCanCastLine(lines, "  ")
 	if spellId then
 		local start, duration = ns.GetSpellCooldown(spellId)
@@ -949,6 +964,14 @@ function ns:BuildFarmContextReport()
 		OnOff(db.muteCycleSound),
 		tostring(GetCVar("Sound_EnableSFX"))
 	)
+	local mutedValue = ns.GetCycleMutedValue()
+	local tickerRunning, farmIndex = ns.GetFarmTickerState()
+	lines[#lines + 1] = string.format(
+		"cycle mute held: %s // ticker running: %s // cycle position last cast: %s",
+		mutedValue ~= nil and string.format("yes, puts back Sound_EnableSFX=%s", tostring(mutedValue)) or "no",
+		tostring(tickerRunning),
+		tostring(farmIndex)
+	)
 	lines[#lines + 1] = "Movement states (toggle // your class // detectable here):"
 	for _, state in ipairs({ "mounted", "travelForms", "cheetah", "pack", "ghostWolf", "foot" }) do
 		local owner = ns.MOVEMENT_STATE_CLASS[state]
@@ -1012,8 +1035,9 @@ function ns:BuildFarmContextReport()
 	-- RunFarmLogic's holds, in its order.
 	lines[#lines + 1] = "Holds, in the order the cycle checks them:"
 	lines[#lines + 1] = string.format(
-		"  options panel open: %s // window open: %s (%s) // farmPauseForWindows: %s",
+		"  options panel open: %s // held by a window: %s (window open: %s (%s) // farmPauseForWindows: %s)",
 		tostring(ns.IsOptionsPanelOpen and ns.IsOptionsPanelOpen()),
+		tostring(ns.IsFarmHeldByWindow()),
 		tostring(ns.IsBlockingWindowOpen()),
 		OpenPanelWindows(),
 		tostring(ns.db and ns.db.profile.farmPauseForWindows)
@@ -1028,13 +1052,28 @@ function ns:BuildFarmContextReport()
 	)
 	local _, _, _, _, _, _, _, instanceMapID = GetInstanceInfo()
 	lines[#lines + 1] = string.format(
-		"  form-leave restore pending: %s // restricted zone: %s (IsInInstance=%s instanceMapID=%s listed=%s IsResting=%s)",
+		"  form-leave restore pending: %s // IsInInstance=%s instanceMapID=%s listed=%s IsResting=%s",
 		tostring(ns.state.wasFarming),
-		tostring(ns.GetRestrictedKind()),
 		tostring((IsInInstance())),
 		tostring(instanceMapID),
 		tostring(instanceMapID ~= nil and ns.RESTRICTED_MAP_IDS[instanceMapID] == true),
 		tostring(IsResting())
+	)
+	local profile = ns.db and ns.db.profile or {}
+	lines[#lines + 1] = string.format(
+		"  farm zone hold: %s // farm cast all-clear: %s",
+		tostring(ns.GetFarmZoneHold()),
+		tostring(ns.CanFarmCast())
+	)
+	lines[#lines + 1] = string.format(
+		"  Farm Mode pauses (saved; Safety Conditionals shows the opposite): resting=%s dungeons=%s battlegrounds=%s combat=%s standingStill=%s target=%s tooltip=%s",
+		tostring(profile.farmPauseResting),
+		tostring(profile.farmPauseDungeons),
+		tostring(profile.farmPauseBattlegrounds),
+		tostring(profile.farmPauseCombat),
+		tostring(profile.farmPauseStandingStill),
+		tostring(profile.farmPauseTarget),
+		tostring(profile.farmPauseTooltip)
 	)
 	AddCanCastLine(lines, "  ")
 	AddSecretsLine(lines, "  ")
@@ -1092,8 +1131,7 @@ end
     check that can stop a callout before or after the match, and the exact
     C_Map chain AnnounceNode walks. An existence check can't prove the map
     calls return a usable mapID and position, so this prints the actual values.
-    The five-second cooldown between callouts isn't readable from here. Text is
-    pipe-escaped so it pastes as plain words. Read-only.
+    Text is pipe-escaped so it pastes as plain words. Read-only.
 ]]
 function ns:BuildComeAndGetItContextReport()
 	local lines = { GetClientHeader(), "" }
@@ -1122,6 +1160,13 @@ function ns:BuildComeAndGetItContextReport()
 
 	lines[#lines + 1] = string.format("in an instance: %s (callouts suppressed)", tostring((IsInInstance())))
 	lines[#lines + 1] = string.format("in combat: %s (callouts suppressed)", tostring(InCombatLockdown()))
+	local sinceCallout = GetTime() - ns.GetLastAnnounceTime()
+	lines[#lines + 1] = string.format(
+		"since the last callout: %s // cooldown: %ss (%s)",
+		ns.GetLastAnnounceTime() > 0 and string.format("%.1fs", sinceCallout) or "none this session",
+		tostring(ns.ANNOUNCE_COOLDOWN),
+		sinceCallout < ns.ANNOUNCE_COOLDOWN and "callouts suppressed" or "clear"
+	)
 	lines[#lines + 1] = string.format(
 		"chat box already open: %s (a callout never replaces your draft)",
 		tostring(ChatFrameUtil.GetActiveWindow() ~= nil)

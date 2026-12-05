@@ -225,26 +225,32 @@ function ns.RunFarmLogic()
 	end
 
 	--[[
-		Hold while a window is open (unless Pause While a Window Is Open is off),
-		something attackable is targeted, any tooltip shows, or our own menu is open.
+		Hold while our own menu is open, and while a window is open, something
+		attackable is targeted or any tooltip shows, each unless Safety Conditionals
+		lets the cycle run then.
 	]]
-	if ns.IsFarmHeldByWindow() or ns.HasAttackableTarget() or ns.IsTooltipShowing() or ns.IsOwnMenuShowing() then
+	local profile = ns.db.profile
+	if
+		ns.IsOwnMenuShowing()
+		or ns.IsFarmHeldByWindow()
+		or (profile.farmPauseTarget and ns.HasAttackableTarget())
+		or (profile.farmPauseTooltip and ns.IsTooltipShowing())
+	then
 		return
 	end
 
 	local _, inForm = ns.GetPlayerStates()
 
 	--[[
-        Nothing below runs while the player stands still, the form-leave restore
-        included: standing still is when a player eats, drinks, gathers, or reads,
-        and a cast then stands them up or costs a global cooldown for nothing.
+        The form-leave restore never runs while the player stands still, and the
+        cycle doesn't either unless Safety Conditionals' While Standing Still is on:
+        standing still is when a player eats, drinks, gathers, or reads, and a
+        cast then stands them up or costs a global cooldown for nothing.
     ]]
-	if not ns.IsPlayerMoving() then
-		return
-	end
+	local moving = ns.IsPlayerMoving()
 
 	--[[
-        Form-leave restore. It runs ahead of the Farm Mode and restricted-zone
+        Form-leave restore. It runs ahead of the Farm Mode and Safety Conditionals
         gates, so switching Farm Mode off mid-farm, or unmounting inside an
         instance or a resting area, still brings the persistent ability back.
         wasFarming stays set until RestoreAfterFarming reports the job done, so
@@ -252,21 +258,21 @@ function ns.RunFarmLogic()
         alone (lastCastSpell) cannot see tracking cancelled outside the add-on.
     ]]
 	if not inForm and ns.state.wasFarming then
-		if RestoreAfterFarming() then
+		if moving and RestoreAfterFarming() then
 			ns.state.wasFarming = false
 		end
 		return
 	end
 
-	if not ns.db.profile.farmMode then
+	if not profile.farmMode or (profile.farmPauseStandingStill and not moving) then
 		return
 	end
 
-	if ns.IsRestrictedZone() then
+	if ns.GetFarmZoneHold() then
 		return
 	end
 
-	if not inForm or not ns.CanCast() then
+	if not inForm or not ns.CanFarmCast() then
 		return
 	end
 
@@ -332,15 +338,15 @@ end
     One step of the cycle, shared by the farm ticker and the key binding so there
     is a single advance path. Returns true when the cycle advanced, which is not
     the same as having cast: an entry that already matches ns.state.lastCastSpell
-    is skipped rather than recast. It honors ns.CanCast itself, so the manual
-    binding obeys the same guards as the automatic cycle (combat, an open loot
-    window, a loaded cursor). A one-entry cycle recasts that entry: pressing the
+    is skipped rather than recast. It honors ns.CanFarmCast itself, so the manual
+    binding obeys the same guards as the automatic cycle (combat while In Combat
+    is on, an open loot window, a loaded cursor). A one-entry cycle recasts that entry: pressing the
     key must always do something visible.
 ]]
 function ns.AdvanceFarmCycle()
 	EnsureCycleCache()
 
-	if #cachedCycle == 0 or not ns.CanCast() then
+	if #cachedCycle == 0 or not ns.CanFarmCast() then
 		return false
 	end
 
@@ -362,6 +368,11 @@ end
 --------------------------------------------------------------------------------
 -- Ticker Management
 --------------------------------------------------------------------------------
+
+-- Read-only, for Diagnostics' Farm Mode Context: whether the ticker runs, and the cycle position last cast.
+function ns.GetFarmTickerState()
+	return farmTicker ~= nil, farmIndex
+end
 
 function ns.RestartFarmTicker()
 	if farmTicker then

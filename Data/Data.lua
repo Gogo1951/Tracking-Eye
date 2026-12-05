@@ -33,17 +33,6 @@ ns.OPTIONS_REGISTRY = {
 	Diagnostics = ADDON_NAME .. "_Diagnostics",
 }
 
---------------------------------------------------------------------------------
--- Options Grid
---------------------------------------------------------------------------------
-
--- Label plus control always total OPTIONS_ROW_WIDTH, so every row ends where every other row ends.
-ns.OPTIONS_ROW_WIDTH = 3.4
-ns.OPTIONS_LABEL_WIDTH = 2.1
-ns.OPTIONS_CONTROL_WIDTH = ns.OPTIONS_ROW_WIDTH - ns.OPTIONS_LABEL_WIDTH
-ns.OPTIONS_REMOVE_ICON_WIDTH = 0.25 -- the item lists' remove column, sized to its icon
-ns.OPTIONS_SUB_INDENT_WIDTH = 0.115 -- the blank cell a sub-option row leads with
-
 ns.SHAPES = {
 	CIRCLE = "circle",
 	SQUARE = "square",
@@ -227,4 +216,5 @@ ns.PALETTE = {
 	OFF = "CC3333", -- Red: Off
 	SEPARATOR = "AAAAAA", -- Gray: Separators, Dividers
 	MUTED = "808080", -- Dark Gray: Meta-data, Version Numbers
+	VALUE = "FFFF99", -- Light Yellow: What a Setting Is Set To, in a Menu
 }

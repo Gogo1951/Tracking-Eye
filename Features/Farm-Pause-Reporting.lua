@@ -201,10 +201,11 @@ function ns.GetFarmPauseReason()
 		return "FARM_PAUSED_TAXI"
 	end
 
-	local restricted = ns.GetRestrictedKind()
-	if restricted == "instance" then
+	-- Each place reports only while Safety Conditionals doesn't let the cycle run there.
+	local zoneHold = ns.GetFarmZoneHold()
+	if zoneHold == "dungeon" or zoneHold == "battleground" then
 		return "FARM_PAUSED_INSTANCE"
-	elseif restricted == "resting" then
+	elseif zoneHold == "resting" then
 		return "FARM_PAUSED_RESTING"
 	end
 
@@ -216,18 +217,19 @@ function ns.GetFarmPauseReason()
 		return GetMovementReason(movementState)
 	end
 
-	-- Everything below is transient.
+	-- Everything below is transient. A hold with a Safety Conditionals switch reports only while that switch is off.
+	local profile = ns.db.profile
 	if ns.IsOptionsPanelOpen and ns.IsOptionsPanelOpen() then
 		return "FARM_PAUSED_OPTIONS"
 	end
 	if ns.IsFarmHeldByWindow() then
 		return "FARM_PAUSED_WINDOW"
 	end
-	if ns.IsTooltipShowing() then
+	if profile.farmPauseTooltip and ns.IsTooltipShowing() then
 		return "FARM_PAUSED_TOOLTIP"
 	end
 	-- A fight that starts while mounted pauses as combat too, like any other fight.
-	if UnitAffectingCombat("player") then
+	if profile.farmPauseCombat and UnitAffectingCombat("player") then
 		return "FARM_PAUSED_COMBAT"
 	end
 	if ns.IsPlayerCasting() then
@@ -242,10 +244,10 @@ function ns.GetFarmPauseReason()
 	if GetCursorInfo() then
 		return "FARM_PAUSED_CURSOR"
 	end
-	if ns.HasAttackableTarget() then
+	if profile.farmPauseTarget and ns.HasAttackableTarget() then
 		return "FARM_PAUSED_TARGET"
 	end
-	if not ns.IsPlayerMoving() then
+	if profile.farmPauseStandingStill and not ns.IsPlayerMoving() then
 		return "FARM_PAUSED_STANDING_STILL"
 	end
 

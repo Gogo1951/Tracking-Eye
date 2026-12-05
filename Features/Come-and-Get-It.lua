@@ -35,6 +35,11 @@ local GetMapInfo = C_Map.GetMapInfo
 
 local lastAnnounceTime = 0
 
+-- Read-only, for Diagnostics' Come & Get It Context: when the last callout opened, for its cooldown.
+function ns.GetLastAnnounceTime()
+	return lastAnnounceTime
+end
+
 --------------------------------------------------------------------------------
 -- Error Mapping
 --------------------------------------------------------------------------------

@@ -2,15 +2,7 @@ local _, ns = ...
 
 local L = ns.L
 local GetColor = ns.GetColor
-local RowLabel = ns.OptionsRowLabel
-local SubRow, SubLabel = ns.OptionsSubRow, ns.OptionsSubLabel
-
--- Sized to its caption with slack; never the full row width. See ns.OptionsSubRow.
-local SUB_TOGGLE_WIDTH = 2.4
-
--- Cycle Speed's sub-row: its caption fills the label column after the indent, so the dropdown lines up with every other page's controls.
-local CYCLE_LABEL_WIDTH = ns.OPTIONS_LABEL_WIDTH - ns.OPTIONS_SUB_INDENT_WIDTH
-local CYCLE_SELECT_WIDTH = ns.OPTIONS_CONTROL_WIDTH
+local Kit = ns.OptionsKit
 
 --[[
     Cycle interval choices, 2 to 10 seconds in half-second steps, built once at
@@ -23,28 +15,20 @@ local CYCLE_VALUES = {}
 local CYCLE_SORTING = {}
 for halfSeconds = ns.FARM_INTERVAL_MIN * 2, ns.FARM_INTERVAL_MAX * 2 do
 	local seconds = halfSeconds * ns.FARM_INTERVAL_STEP
-	CYCLE_VALUES[seconds] = L["OPTIONS_CYCLE_EVERY"]:format(ns.FormatFarmInterval(seconds))
+	CYCLE_VALUES[seconds] = L["MENU_CYCLE_EVERY"]:format(ns.FormatFarmInterval(seconds))
 	CYCLE_SORTING[#CYCLE_SORTING + 1] = seconds
 end
 
 --[[
     Enable Farm Mode is the panel's master switch: everything below it hides
     outright when Farm Mode is off, so the page is the toggle and nothing else.
-    Every gated widget shares that one condition, so the builders below bake it in.
+    Every gated widget shares that one condition.
 ]]
 local function FarmOff()
 	return not (ns.db and ns.db.profile.farmMode)
 end
 
-local function FarmSpacer(order)
-	return { type = "description", name = " ", order = order, hidden = FarmOff }
-end
-
-local function FarmDesc(text, order)
-	return { type = "description", name = text, fontSize = "medium", order = order, hidden = FarmOff }
-end
-
--- A Farm Mode Conditions toggle bound to one profile field, hidden where this flavor can't detect its state.
+-- A Movement Conditionals toggle bound to one profile field, hidden where this flavor can't detect its state.
 local function ConditionToggle(field, name, desc, order, state)
 	return {
 		type = "toggle",
@@ -61,6 +45,30 @@ local function ConditionToggle(field, name, desc, order, state)
 		set = function(_, value)
 			if ns.db then
 				ns.db.profile[field] = value
+			end
+			ns.RefreshSettings()
+		end,
+	}
+end
+
+--[[
+    A Safety Conditionals toggle. Its field saves whether Farm Mode pauses
+    there, so the toggle shows the opposite: ticked means Farm Mode keeps cycling.
+]]
+local function PauseToggle(field, name, desc, order)
+	return {
+		type = "toggle",
+		name = name,
+		desc = desc,
+		order = order,
+		width = "full",
+		hidden = FarmOff,
+		get = function()
+			return not (ns.db and ns.db.profile[field])
+		end,
+		set = function(_, value)
+			if ns.db then
+				ns.db.profile[field] = not value
 			end
 			ns.RefreshSettings()
 		end,
@@ -106,7 +114,7 @@ local function TravelFormsDescription()
 	return nil
 end
 
--- The mini-map menu's Farm Mode Conditions rows reuse both, so they read exactly as the options do.
+-- The mini-map menu's Movement Conditionals rows reuse both, so they read exactly as the options do.
 ns.GetFarmClassStateLabel = ClassStateLabel
 ns.GetFarmTravelFormsDescription = TravelFormsDescription
 
@@ -200,7 +208,7 @@ local function AddFarmAbilityGroups(args, order)
 			ns.RefreshSettings()
 		end,
 	}
-	args.spacePersistentAbility = ns.OptionsSpacer(order + 0.5)
+	args.spacePersistentAbility = Kit.Spacer(order + 0.5)
 
 	--[[
 		Every tracking spell this client has is listed, learned or not: the list
@@ -244,102 +252,67 @@ end
 -- Farm Mode Panel
 --------------------------------------------------------------------------------
 
--- Page order: the description, the switch and its sub-options (Cycle Speed among them), then Conditions.
+-- Page order: the description, the switch and its sub-options (Cycle Speed among them), then Movement Conditionals, then Safety Conditionals.
 function ns.BuildFarmModeOptions()
 	local args = {
-		descFarm = ns.OptionsDesc(L["OPTIONS_FARM_MODE_DESCRIPTION"], 1),
-		spaceFarmMode1 = ns.OptionsSpacer(2),
-		enableFarm = ns.OptionsFeatureSwitch("farmMode", 3),
-		muteCycleSoundRow = SubRow(3.1, FarmOff, {
-			{
-				type = "toggle",
-				name = SubLabel(L["OPTIONS_SILENCE_TRACKING_SOUNDS"]),
-				desc = L["OPTIONS_SILENCE_TRACKING_SOUNDS_DESCRIPTION"],
-				width = SUB_TOGGLE_WIDTH,
-				get = function()
-					return ns.db and ns.db.profile.muteCycleSound
-				end,
-				set = function(_, value)
-					if ns.db then
-						ns.db.profile.muteCycleSound = value
-					end
-					-- Switching it off restores sound now, not at the end of the current window.
-					if not value and ns.RestoreCycleSoundNow then
-						ns.RestoreCycleSoundNow()
-					end
-					ns.RefreshSettings()
-				end,
-			},
+		descFarm = Kit.Desc(L["OPTIONS_FARM_MODE_DESCRIPTION"], 1),
+		spaceFarmMode1 = Kit.Spacer(2),
+		enableFarm = Kit.FeatureSwitch("farmMode", 3),
+		muteCycleSoundRow = Kit.SubToggleRow(3.1, FarmOff, {
+			type = "toggle",
+			name = L["OPTIONS_SILENCE_TRACKING_SOUNDS"],
+			desc = L["OPTIONS_SILENCE_TRACKING_SOUNDS_DESCRIPTION"],
+			get = function()
+				return ns.db and ns.db.profile.muteCycleSound
+			end,
+			set = function(_, value)
+				if ns.db then
+					ns.db.profile.muteCycleSound = value
+				end
+				-- Switching it off restores sound now, not at the end of the current window.
+				if not value and ns.RestoreCycleSoundNow then
+					ns.RestoreCycleSoundNow()
+				end
+				ns.RefreshSettings()
+			end,
 		}),
-		zoomOutRow = SubRow(3.2, FarmOff, {
-			{
-				type = "toggle",
-				name = SubLabel(L["OPTIONS_ZOOM_MINIMAP_OUT"]),
-				desc = L["OPTIONS_ZOOM_MINIMAP_OUT_DESCRIPTION"],
-				width = SUB_TOGGLE_WIDTH,
-				get = function()
-					return ns.db and ns.db.global.farmZoomOut
-				end,
-				set = function(_, value)
-					if ns.db then
-						ns.db.global.farmZoomOut = value
-					end
-					ns.RefreshSettings()
-				end,
-			},
+		zoomOutRow = Kit.SubToggleRow(3.2, FarmOff, {
+			type = "toggle",
+			name = L["OPTIONS_ZOOM_MINIMAP_OUT"],
+			desc = L["OPTIONS_ZOOM_MINIMAP_OUT_DESCRIPTION"],
+			get = function()
+				return ns.db and ns.db.global.farmZoomOut
+			end,
+			set = function(_, value)
+				if ns.db then
+					ns.db.global.farmZoomOut = value
+				end
+				ns.RefreshSettings()
+			end,
 		}),
-		pauseWindowsRow = SubRow(3.25, FarmOff, {
-			{
-				type = "toggle",
-				name = SubLabel(L["OPTIONS_FARM_PAUSE_WINDOWS"]),
-				desc = L["OPTIONS_FARM_PAUSE_WINDOWS_DESCRIPTION"],
-				width = SUB_TOGGLE_WIDTH,
-				get = function()
-					return ns.db and ns.db.profile.farmPauseForWindows
-				end,
-				set = function(_, value)
-					if ns.db then
-						ns.db.profile.farmPauseForWindows = value
-					end
-					ns.RefreshSettings()
-				end,
-			},
+		cycleSpeedRow = Kit.SubLabelRow(3.3, FarmOff, L["OPTIONS_CYCLE_SPEED"], {
+			type = "select",
+			desc = L["OPTIONS_CYCLE_SPEED_DESCRIPTION"],
+			style = "dropdown",
+			values = CYCLE_VALUES,
+			sorting = CYCLE_SORTING,
+			-- A stored value that isn't a choice shows the default; the ticker keeps it until the player picks.
+			get = Kit.GetChoice("profile", "farmInterval", CYCLE_VALUES, ns.DATABASE_DEFAULTS.profile.farmInterval),
+			set = function(_, value)
+				if ns.db then
+					ns.db.profile.farmInterval = value
+				end
+				ns.RestartFarmTicker()
+				ns.RefreshSettings()
+			end,
 		}),
-		cycleSpeedRow = SubRow(3.3, FarmOff, {
-			RowLabel(SubLabel(L["OPTIONS_CYCLE_SPEED"]), 1, CYCLE_LABEL_WIDTH),
-			{
-				type = "select",
-				name = "",
-				desc = L["OPTIONS_CYCLE_SPEED_DESCRIPTION"],
-				width = CYCLE_SELECT_WIDTH,
-				style = "dropdown",
-				values = CYCLE_VALUES,
-				sorting = CYCLE_SORTING,
-				get = function()
-					local interval = ns.db and ns.db.profile.farmInterval
-					--[[
-						A stored value that is not one of the choices renders the
-						dropdown blank, so fall back to the default for display. The
-						ticker keeps using whatever is stored until the player picks.
-					]]
-					return CYCLE_VALUES[interval] and interval or ns.DATABASE_DEFAULTS.profile.farmInterval
-				end,
-				set = function(_, value)
-					if ns.db then
-						ns.db.profile.farmInterval = value
-					end
-					ns.RestartFarmTicker()
-					ns.RefreshSettings()
-				end,
-			},
-		}),
-		spaceFarmModeEnable = FarmSpacer(3.5),
+		spaceFarmModeEnable = Kit.Spacer(3.5, FarmOff),
 
-		-- Conditions; Abilities have a panel of their own, under this one.
-		headerFarmActivate = ns.OptionsHeader(L["OPTIONS_FARM_CONDITIONS"], 20, FarmOff),
-		spaceFarmActivate = FarmSpacer(20.5),
-		descFarmActivate = FarmDesc(L["OPTIONS_FARM_CONDITIONS_DESCRIPTION"], 20.6),
-		spaceFarmActivateDesc = FarmSpacer(20.7),
+		-- Movement Conditionals; Abilities have a panel of their own, under this one.
+		headerFarmActivate = Kit.Header(L["OPTIONS_FARM_MOVEMENT_CONDITIONS"], 20, FarmOff),
+		spaceFarmActivate = Kit.Spacer(20.5, FarmOff),
+		descFarmActivate = Kit.Desc(L["OPTIONS_FARM_MOVEMENT_CONDITIONS_DESCRIPTION"], 20.6, FarmOff),
+		spaceFarmActivateDesc = Kit.Spacer(20.7, FarmOff),
 		farmMounted = ConditionToggle(
 			"farmMounted",
 			L["OPTIONS_FARM_MOUNTED"],
@@ -359,7 +332,7 @@ function ns.BuildFarmModeOptions()
 				state this character never enters simply never starts the cycle.
 				Only a state this flavor's data can't detect is hidden.
 			]]
-		spaceFarmClassForms = FarmSpacer(22.5),
+		spaceFarmClassForms = Kit.Spacer(22.5, FarmOff),
 		farmTravelForms = ConditionToggle(
 			"farmTravelForms",
 			L["OPTIONS_FARM_TRAVEL_FORMS_NAMED"]:format(ns.GetClassNameText("DRUID")),
@@ -388,6 +361,61 @@ function ns.BuildFarmModeOptions()
 			25,
 			"ghostWolf"
 		),
+		-- While Standing Still closes Movement Conditionals.
+		farmPauseStandingStill = PauseToggle(
+			"farmPauseStandingStill",
+			L["OPTIONS_FARM_ALLOW_STANDING_STILL"],
+			L["OPTIONS_FARM_ALLOW_STANDING_STILL_DESCRIPTION"],
+			26
+		),
+
+		-- Safety Conditionals: each place or moment Farm Mode pauses on its own, every one off by default and none gated by class.
+		headerFarmSafety = Kit.Header(L["OPTIONS_FARM_SAFETY_CONDITIONS"], 30, FarmOff),
+		spaceFarmSafety = Kit.Spacer(30.5, FarmOff),
+		descFarmSafety = Kit.Desc(L["OPTIONS_FARM_SAFETY_CONDITIONS_DESCRIPTION"], 30.6, FarmOff),
+		spaceFarmSafetyDesc = Kit.Spacer(30.7, FarmOff),
+		farmPauseResting = PauseToggle(
+			"farmPauseResting",
+			L["OPTIONS_FARM_ALLOW_RESTING"],
+			L["OPTIONS_FARM_ALLOW_RESTING_DESCRIPTION"],
+			31
+		),
+		farmPauseDungeons = PauseToggle(
+			"farmPauseDungeons",
+			L["OPTIONS_FARM_ALLOW_DUNGEONS"],
+			L["OPTIONS_FARM_ALLOW_DUNGEONS_DESCRIPTION"],
+			32
+		),
+		farmPauseBattlegrounds = PauseToggle(
+			"farmPauseBattlegrounds",
+			L["OPTIONS_FARM_ALLOW_BATTLEGROUNDS"],
+			L["OPTIONS_FARM_ALLOW_BATTLEGROUNDS_DESCRIPTION"],
+			33
+		),
+		farmPauseCombat = PauseToggle(
+			"farmPauseCombat",
+			L["OPTIONS_FARM_ALLOW_COMBAT"],
+			L["OPTIONS_FARM_ALLOW_COMBAT_DESCRIPTION"],
+			34
+		),
+		farmPauseTarget = PauseToggle(
+			"farmPauseTarget",
+			L["OPTIONS_FARM_ALLOW_TARGET"],
+			L["OPTIONS_FARM_ALLOW_TARGET_DESCRIPTION"],
+			36
+		),
+		farmPauseTooltip = PauseToggle(
+			"farmPauseTooltip",
+			L["OPTIONS_FARM_ALLOW_TOOLTIP"],
+			L["OPTIONS_FARM_ALLOW_TOOLTIP_DESCRIPTION"],
+			37
+		),
+		farmPauseForWindows = PauseToggle(
+			"farmPauseForWindows",
+			L["OPTIONS_FARM_ALLOW_WINDOWS"],
+			L["OPTIONS_FARM_ALLOW_WINDOWS_DESCRIPTION"],
+			38
+		),
 	}
 	return {
 		type = "group",
@@ -404,29 +432,29 @@ end
     Under Farm Mode: which abilities the cycle rotates through. Page order: the
     status line while Farm Mode is off, the description, Include Persistent
     Tracking Ability, then one group per source.
-    Its title names its parent (ns.SubPanelTitle); the tree label is the plain
+    Its title names its parent (Kit.SubPanelTitle); the tree label is the plain
     name.
 ]]
 function ns.BuildFarmAbilitiesOptions()
 	local args = {
 		-- Only while Farm Mode is off; the ticks below stay editable, so they can be set up first.
-		statusFarmOff = ns.OptionsStatusLine(function()
+		statusFarmOff = Kit.StatusLine(function()
 			if not FarmOff() then
 				return nil
 			end
 			return L["OPTIONS_FEATURE_OFF_STATUS"]:format(ns.OptionsStatusName(L["TAB_FARM_MODE"]), L["TAB_FARM_MODE"])
 		end, 0.5),
-		spaceStatusFarmOff = ns.OptionsSpacer(0.6, function()
+		spaceStatusFarmOff = Kit.Spacer(0.6, function()
 			return not FarmOff()
 		end),
-		descFarmAbilities = ns.OptionsDesc(L["OPTIONS_FARM_ABILITIES_DESCRIPTION"], 1),
-		spaceFarmAbilities = ns.OptionsSpacer(2),
+		descFarmAbilities = Kit.Desc(L["OPTIONS_FARM_ABILITIES_DESCRIPTION"], 1),
+		spaceFarmAbilities = Kit.Spacer(2),
 	}
 	AddFarmAbilityGroups(args, 3)
 
 	return {
 		type = "group",
-		name = ns.SubPanelTitle(L["TAB_FARM_MODE"], L["TAB_FARM_ABILITIES"]),
+		name = Kit.SubPanelTitle(L["TAB_FARM_MODE"], L["TAB_FARM_ABILITIES"]),
 		args = args,
 	}
 end

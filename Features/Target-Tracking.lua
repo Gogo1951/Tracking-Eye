@@ -19,7 +19,7 @@ local _, ns = ...
     A hunt starts or switches only out in the world and out of combat, from a
     living, attackable creature. A target picked mid-fight never counts and is
     never queued. A hunt has no fade timer; it ends only at a context break: a
-    Farm Mode run starting, a town, an inn, an instance, a flight, a Tracking Menu
+    Farm Mode run starting, a town, an inn, a flight, a Tracking Menu
     pick, Clear Tracking, switching the feature off, or a profile change. Every
     break except a Farm Mode run, the menu pick, and Clear Tracking brings the
     Persistent Tracking Ability back through ns.TryRecastPersistent; after a Farm
@@ -135,6 +135,11 @@ end
 ]]
 local wasOnTaxi = false
 local restoreAfterLanding = false
+
+-- Read-only, for Diagnostics' Persistent Tracking Context: the flight as last seen, and whether landing will bring tracking back.
+function ns.GetFlightRestoreState()
+	return wasOnTaxi, restoreAfterLanding
+end
 
 function ns.HandleFlightState()
 	local onTaxi = UnitOnTaxi("player") and true or false

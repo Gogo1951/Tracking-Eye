@@ -1,8 +1,7 @@
 local _, ns = ...
 
 local L = ns.L
-local GetColor = ns.GetColor
-local RowLabel = ns.OptionsRowLabel
+local Kit = ns.OptionsKit
 local format = string.format
 local floor = math.floor
 
@@ -24,10 +23,6 @@ end
 ]]
 local function ComeAndGetItOff()
 	return not (ns.db and ns.db.global.comeAndGetIt)
-end
-
-local function ComeAndGetItSpacer(order)
-	return { type = "description", name = " ", order = order, hidden = ComeAndGetItOff }
 end
 
 --------------------------------------------------------------------------------
@@ -61,7 +56,7 @@ local waitingForSampleHerb = false
 function ns.OnItemInfoReceived(itemID)
 	if waitingForSampleHerb and itemID == ns.SAMPLE_HERB_ITEM_ID then
 		waitingForSampleHerb = false
-		LibStub("AceConfigRegistry-3.0"):NotifyChange(ns.OPTIONS_REGISTRY.ComeAndGetIt)
+		ns.RefreshSettings()
 	end
 end
 
@@ -80,7 +75,7 @@ local function RenderExample()
 	if not herbName then
 		waitingForSampleHerb = true
 		C_Item.RequestLoadItemDataByID(ns.SAMPLE_HERB_ITEM_ID)
-		herbName = L["SAMPLE_LOADING_ITEM"]:format(ns.SAMPLE_HERB_ITEM_ID)
+		herbName = L["LOADING_ITEM"]:format(ns.SAMPLE_HERB_ITEM_ID)
 	end
 	local mapID = C_Map.GetBestMapForUnit("player")
 	local mapInfo = mapID and C_Map.GetMapInfo(mapID)
@@ -118,65 +113,36 @@ function ns.BuildComeAndGetItOptions()
 		type = "group",
 		name = L["TAB_COME_AND_GET_IT"],
 		args = {
-			descComeAndGetIt = ns.OptionsDesc(L["OPTIONS_COME_AND_GET_IT_DESCRIPTION"], 1),
-			spaceComeAndGetIt = ns.OptionsSpacer(2),
-			enableComeAndGetIt = ns.OptionsFeatureSwitch("comeAndGetIt", 3),
+			descComeAndGetIt = Kit.Desc(L["OPTIONS_COME_AND_GET_IT_DESCRIPTION"], 1),
+			spaceComeAndGetIt = Kit.Spacer(2),
+			enableComeAndGetIt = Kit.FeatureSwitch("comeAndGetIt", 3),
 
-			spaceOutput = ComeAndGetItSpacer(4),
+			spaceOutput = Kit.Spacer(4, ComeAndGetItOff),
 			--[[
-				An unnamed inline group, so the rows hide as one: the label and its
-				dropdown, then the note under the dropdown, a blank label-width cell
-				holding it clear of the label column, as Good to Go's whisper composer
-				lays out its tokens line.
-
-				The note is on the panel rather than in the tooltip, by exception
-				(README-Notes → Default Output note): the layer limit decides whether
-				a callout reaches anyone, so it has to be seen before the channel is
-				picked. The tooltip carries a different tip, so the two never say the
-				same thing.
+				Default Output and its helper line under the dropdown: the layer limit
+				decides whether a callout reaches anyone, so it is seen before the
+				channel is picked. The tooltip carries a different tip, so the two
+				never say the same thing.
 			]]
-			outputRow = {
-				type = "group",
-				name = "",
-				inline = true,
-				order = 5,
-				hidden = ComeAndGetItOff,
-				args = {
-					label = RowLabel(L["OPTIONS_OUTPUT_NAME"], 1),
-					outputChannel = {
-						type = "select",
-						name = "",
-						desc = L["OPTIONS_OUTPUT_DESCRIPTION"],
-						style = "dropdown",
-						width = ns.OPTIONS_CONTROL_WIDTH,
-						order = 2,
-						values = OUTPUT_VALUES,
-						sorting = OUTPUT_SORTING,
-						get = function()
-							local channelKey = ns.db and ns.db.global.comeAndGetItOutput
-							-- A stale saved key renders the dropdown blank, so show the default the draft falls back to.
-							return OUTPUT_VALUES[channelKey] and channelKey or ns.DEFAULT_OUTPUT_CHANNEL
-						end,
-						set = function(_, value)
-							if ns.db then
-								ns.db.global.comeAndGetItOutput = value
-							end
-							ns.RefreshSettings()
-						end,
-					},
-					noteIndent = RowLabel(" ", 3),
-					note = {
-						type = "description",
-						name = GetColor("HELP")
-							.. L["OPTIONS_OUTPUT_NOTE"]:format(L["OPTIONS_OUTPUT_CHANNEL1"])
-							.. "|r",
-						fontSize = "medium",
-						width = ns.OPTIONS_CONTROL_WIDTH,
-						order = 4,
-					},
-				},
-			},
-			exampleOutput = ns.OptionsExample(6, ComeAndGetItOff, RenderExample),
+			outputRow = Kit.LabelRow(5, ComeAndGetItOff, L["OPTIONS_OUTPUT_NAME"], {
+				type = "select",
+				desc = L["OPTIONS_OUTPUT_DESCRIPTION"],
+				style = "dropdown",
+				values = OUTPUT_VALUES,
+				sorting = OUTPUT_SORTING,
+				get = function()
+					local channelKey = ns.db and ns.db.global.comeAndGetItOutput
+					-- A stale saved key renders the dropdown blank, so show the default the draft falls back to.
+					return OUTPUT_VALUES[channelKey] and channelKey or ns.DEFAULT_OUTPUT_CHANNEL
+				end,
+				set = function(_, value)
+					if ns.db then
+						ns.db.global.comeAndGetItOutput = value
+					end
+					ns.RefreshSettings()
+				end,
+			}, nil, L["OPTIONS_OUTPUT_NOTE"]:format(L["OPTIONS_OUTPUT_CHANNEL1"])),
+			exampleOutput = Kit.Example(6, ComeAndGetItOff, RenderExample),
 		},
 	}
 end

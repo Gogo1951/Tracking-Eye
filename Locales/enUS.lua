@@ -41,7 +41,7 @@ L["FARM_PAUSED_RESTING"] = "In a town or inn."
 L["FARM_PAUSED_NO_ABILITIES"] = "No Farm Mode Abilities are ticked."
 L["FARM_PAUSED_NOT_LEARNED"] = "You don't know any of your ticked Farm Mode Abilities."
 L["FARM_PAUSED_CAT_FORM_NAMED"] = "%s tracking only cycles in %s."
-L["FARM_PAUSED_NO_STATES"] = "No Farm Mode Conditions are ticked."
+L["FARM_PAUSED_NO_STATES"] = "No Movement Conditionals are ticked."
 L["FARM_PAUSED_NOT_MOUNTED"] = "Not mounted."
 L["FARM_PAUSED_NOT_TRAVEL"] = "Not in a travel form."
 L["FARM_PAUSED_NOT_ASPECT_NAMED"] = "Not using %s."
@@ -78,7 +78,6 @@ L["MENU_MORE_FEATURES"] = "More Features"
 L["MENU_MORE"] = "%d more"
 L["MENU_FEATURE_COUNT_ON"] = "%d On"
 L["MENU_FEATURE_COUNT_OFF"] = "%d Off"
-L["MENU_SHORTCUT"] = "Shortcut: Right-Click the mini-map button."
 
 L["MENU_OPTIONS"] = "Tracking Eye Options"
 
@@ -139,7 +138,7 @@ L["OPTIONS_COMMAND_DESCRIPTION"] = "Opens the Options Interface for this add-on.
 -- Persistent Tracking
 
 L["OPTIONS_PERSISTENT_DESCRIPTION"] =
-	"Never lose your tracking again: it comes right back after you die, shapeshift, or zone."
+	"Never lose your tracking again. It comes right back after you die, shapeshift, or zone."
 L["OPTIONS_ENABLE_PERSISTENT"] = "Enable Persistent Tracking"
 L["OPTIONS_ENABLE_PERSISTENT_DESCRIPTION"] =
 	"Waits until you're out of combat, so it never costs you a global cooldown mid-fight."
@@ -168,7 +167,7 @@ L["OPTIONS_ENABLE_FREE"] = "Enable Free Placement Mode"
 L["OPTIONS_ENABLE_FREE_DESCRIPTION"] =
 	"Its spot is shared by all your characters and holds through reloads and UI scale changes."
 L["OPTIONS_ICON_SHAPE"] = "Icon Shape"
-L["OPTIONS_ICON_SHAPE_DESCRIPTION"] = "Circle matches the mini-map; square sits neatly beside action buttons."
+L["OPTIONS_ICON_SHAPE_DESCRIPTION"] = "Circle matches the mini-map; Square sits neatly beside action buttons."
 L["OPTIONS_SHAPE_CIRCLE"] = "Circle"
 L["OPTIONS_SHAPE_SQUARE"] = "Square"
 L["OPTIONS_ICON_SCALE"] = "Icon Size"
@@ -184,19 +183,42 @@ L["OPTIONS_FARM_MODE_DESCRIPTION"] =
 	"Herbs and ore on the same mini-map. Farm Mode flips between your tracking abilities while you travel, so no node slips past."
 L["OPTIONS_ENABLE_FARM"] = "Enable Farm Mode"
 L["OPTIONS_ENABLE_FARM_DESCRIPTION"] =
-	"Pauses on its own in combat, towns, instances, and on flights. Farm Mode Status in the mini-map menu says why."
+	"Pauses on its own in combat, towns, and instances unless you allow it there under Safety Conditionals. Farm Mode Status in the mini-map menu says why."
 L["OPTIONS_SILENCE_TRACKING_SOUNDS"] = "Silence Sounds from Tracking Ability Casts"
 L["OPTIONS_SILENCE_TRACKING_SOUNDS_DESCRIPTION"] =
 	"Only Farm Mode's own switches go quiet. Tracking you pick yourself still makes its sound."
 L["OPTIONS_ZOOM_MINIMAP_OUT"] = "Zoom Mini-map Out"
 L["OPTIONS_ZOOM_MINIMAP_OUT_DESCRIPTION"] =
 	"Zoomed all the way out, the mini-map shows tracked nodes from much farther away."
-L["OPTIONS_FARM_PAUSE_WINDOWS"] = "Pause While a Window Is Open"
-L["OPTIONS_FARM_PAUSE_WINDOWS_DESCRIPTION"] =
-	"Turn off to keep cycling with the world map or another window open, such as on a second monitor."
-L["OPTIONS_FARM_CONDITIONS"] = "Farm Mode Conditions"
-L["OPTIONS_FARM_CONDITIONS_DESCRIPTION"] =
-	"Farm your way: mounted, on foot, or in your class's travel form. Farm Mode cycles in any state you tick."
+L["OPTIONS_FARM_ALLOW_WINDOWS"] = "While a Window Is Open"
+L["OPTIONS_FARM_ALLOW_WINDOWS_DESCRIPTION"] =
+	"Turn on to keep cycling with the world map or another window open, such as on a second monitor."
+L["OPTIONS_FARM_ALLOW_RESTING"] = "In Towns & Inns"
+L["OPTIONS_FARM_ALLOW_RESTING_DESCRIPTION"] =
+	"Towns and inns have nothing to gather. Turn on to keep cycling there anyway."
+L["OPTIONS_FARM_ALLOW_DUNGEONS"] = "In Dungeons & Raids"
+L["OPTIONS_FARM_ALLOW_DUNGEONS_DESCRIPTION"] =
+	"Turn on to keep cycling inside dungeons and raids, such as on a mining run through Blackrock Depths. The Deeprun Tram counts as one."
+L["OPTIONS_FARM_ALLOW_BATTLEGROUNDS"] = "In Battlegrounds & Arenas"
+L["OPTIONS_FARM_ALLOW_BATTLEGROUNDS_DESCRIPTION"] =
+	"Turn on to keep cycling in battlegrounds, such as for herbs and ore in Alterac Valley."
+L["OPTIONS_FARM_ALLOW_COMBAT"] = "In Combat"
+L["OPTIONS_FARM_ALLOW_COMBAT_DESCRIPTION"] = "Each switch costs a global cooldown. Turn on to keep cycling mid-fight."
+L["OPTIONS_FARM_ALLOW_STANDING_STILL"] = "While Standing Still"
+L["OPTIONS_FARM_ALLOW_STANDING_STILL_DESCRIPTION"] =
+	"Standing still is when you eat, drink, gather, or read. Turn on to keep cycling anyway; a cast stands you up if you're sitting."
+L["OPTIONS_FARM_ALLOW_TARGET"] = "With an Enemy Targeted"
+L["OPTIONS_FARM_ALLOW_TARGET_DESCRIPTION"] =
+	"Holds the cycle while you size up a fight. Turn on to keep cycling with an enemy targeted."
+L["OPTIONS_FARM_ALLOW_TOOLTIP"] = "While Reading a Tooltip"
+L["OPTIONS_FARM_ALLOW_TOOLTIP_DESCRIPTION"] =
+	"Holds the cycle while you hover over things, so a cast never fires mid-read. Turn on to keep cycling."
+L["OPTIONS_FARM_MOVEMENT_CONDITIONS"] = "Movement Conditionals"
+L["OPTIONS_FARM_MOVEMENT_CONDITIONS_DESCRIPTION"] =
+	"Farm your way, whether mounted, on foot, or in your class's travel form. Farm Mode cycles in any state you tick."
+L["OPTIONS_FARM_SAFETY_CONDITIONS"] = "Safety Conditionals"
+L["OPTIONS_FARM_SAFETY_CONDITIONS_DESCRIPTION"] =
+	"Farm Mode pauses itself at each of these. Turn one on to keep cycling there."
 L["OPTIONS_FARM_MOUNTED"] = "Mounted"
 L["OPTIONS_FARM_MOUNTED_DESCRIPTION"] = "Dismount at a node and the cycle waits while you gather."
 L["OPTIONS_FARM_NOT_MOUNTED"] = "Not Mounted"
@@ -211,7 +233,6 @@ L["OPTIONS_FARM_GHOST_WOLF_DESCRIPTION"] = "Great for gathering runs before your
 L["OPTIONS_CYCLE_SPEED"] = "Cycle Speed"
 L["OPTIONS_CYCLE_SPEED_DESCRIPTION"] =
 	"Each switch costs a global cooldown, so a slower cycle clashes less with your own casts."
-L["OPTIONS_CYCLE_EVERY"] = "Cycle Every %s Seconds"
 L["OPTIONS_FARM_ABILITIES"] = "Farm Mode Abilities"
 L["TAB_FARM_ABILITIES"] = "Abilities"
 L["OPTIONS_FARM_ABILITIES_DESCRIPTION"] =
@@ -267,16 +288,16 @@ L["CHAT_TOO_LONG"] = "This callout is too long for chat, so the game won't send 
 
 L["TAB_COME_AND_GET_IT"] = "Come & Get It"
 L["OPTIONS_COME_AND_GET_IT_DESCRIPTION"] =
-	"Found an herb you can't pick, a mineral vein you can't mine, or a locked treasure chest with no Rogue in sight? Right-click it, and Come & Get It creates a message you can use to share or broadcast the coordinates. Being a hero has never been so easy."
+	"Found an herb you can't pick, a mineral vein you can't mine, or a locked treasure chest with no Rogue in sight? Right-Click it, and Come & Get It creates a message you can use to share or broadcast the coordinates. Being a hero has never been so easy."
 L["OPTIONS_ENABLE_COME_AND_GET_IT"] = "Enable Come & Get It"
 L["OPTIONS_ENABLE_COME_AND_GET_IT_DESCRIPTION"] =
 	"Stays quiet in combat and in instances, so the chat box never grabs your keyboard mid-fight."
 L["OPTIONS_OUTPUT_NAME"] = "Default Output"
 L["OPTIONS_OUTPUT_DESCRIPTION"] = "Guild reaches every guildmate online, whatever their layer or zone."
-L["OPTIONS_OUTPUT_NOTE"] = "Note: %s only reaches players on your layer."
+L["OPTIONS_OUTPUT_NOTE"] = "%s only reaches players on your layer."
 L["OPTIONS_OUTPUT_CHANNEL1"] = "Local (/1)"
 L["SAMPLE_EXAMPLE"] = "Example"
-L["SAMPLE_LOADING_ITEM"] = "Loading ID: %d"
+L["LOADING_ITEM"] = "Loading ID: %d"
 
 --------------------------------------------------------------------------------
 -- Feedback & Support

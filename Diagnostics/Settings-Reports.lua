@@ -141,9 +141,10 @@ function ns:BuildDisplayContextReport()
 		lines[#lines + 1] = "freeFrame: (not created)"
 	end
 	lines[#lines + 1] = string.format(
-		"hookBlizzardTracking: %s // Blizzard tracking button to take over: %s",
+		"hookBlizzardTracking: %s // Blizzard tracking button to take over: %s // taken over now: %s",
 		tostring(global and global.hookBlizzardTracking),
-		tostring(ns.HasBlizzardTrackingButton())
+		tostring(ns.HasBlizzardTrackingButton()),
+		tostring(ns.IsBlizzardTrackingHooked())
 	)
 	lines[#lines + 1] = string.format(
 		"minimap zoom: %d of %d // farmZoomOut: %s",

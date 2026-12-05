@@ -41,8 +41,8 @@ L["FARM_PAUSED_INSTANCE"] = "Dans une instance."
 L["FARM_PAUSED_RESTING"] = "Dans une ville ou une auberge."
 L["FARM_PAUSED_NO_ABILITIES"] = "Aucune des Capacités du Mode de collecte n'est cochée."
 L["FARM_PAUSED_NOT_LEARNED"] = "Vous ne connaissez aucune des Capacités du Mode de collecte que vous avez cochées."
-L["FARM_PAUSED_CAT_FORM_NAMED"] = "%s : le pistage n'alterne qu'en %s."
-L["FARM_PAUSED_NO_STATES"] = "Aucune des Conditions du Mode de collecte n'est cochée."
+L["FARM_PAUSED_CAT_FORM_NAMED"] = "Le pistage de la classe %s n'alterne qu'en %s."
+L["FARM_PAUSED_NO_STATES"] = "Aucune des Conditions de déplacement n'est cochée."
 L["FARM_PAUSED_NOT_MOUNTED"] = "Sans monture."
 L["FARM_PAUSED_NOT_TRAVEL"] = "Pas en forme de voyage."
 L["FARM_PAUSED_NOT_ASPECT_NAMED"] = "Pas sous %s."
@@ -80,7 +80,6 @@ L["MENU_MORE_FEATURES"] = "Autres fonctionnalités"
 L["MENU_MORE"] = "%d de plus"
 L["MENU_FEATURE_COUNT_ON"] = "%d activées"
 L["MENU_FEATURE_COUNT_OFF"] = "%d désactivées"
-L["MENU_SHORTCUT"] = "Raccourci : clic droit sur le bouton de la minicarte."
 
 L["MENU_OPTIONS"] = "Options de Tracking Eye"
 
@@ -144,7 +143,7 @@ L["OPTIONS_COMMAND_DESCRIPTION"] = "Ouvre l'interface des options de cet add-on.
 -- Persistent Tracking
 
 L["OPTIONS_PERSISTENT_DESCRIPTION"] =
-	"Ne perdez plus jamais votre pistage : il revient aussitôt après une mort, un changement de forme ou un changement de zone."
+	"Ne perdez plus jamais votre pistage. Il revient aussitôt après une mort, un changement de forme ou un changement de zone."
 L["OPTIONS_ENABLE_PERSISTENT"] = "Activer le Pistage persistant"
 L["OPTIONS_ENABLE_PERSISTENT_DESCRIPTION"] =
 	"Attend que vous soyez hors combat, pour ne jamais vous coûter un temps de recharge global en plein affrontement."
@@ -163,7 +162,7 @@ L["OPTIONS_TARGET_TRACKING_DESCRIPTION"] =
 	"Ciblez une créature et le reste de son espèce s'illumine sur votre minicarte. Idéal pour les quêtes !"
 L["OPTIONS_ENABLE_TARGET_TRACKING"] = "Activer le Pistage automatique de la cible"
 L["OPTIONS_ENABLE_TARGET_TRACKING_DESCRIPTION"] =
-	"Ne change jamais en combat : les renforts ennemis ne peuvent pas détourner votre pistage. Fouiller un cadavre ne le change pas non plus."
+	"Ne change jamais en combat, pour que les renforts ennemis ne puissent pas détourner votre pistage. Fouiller un cadavre ne le change pas non plus."
 
 -- Free Placement Mode
 
@@ -175,11 +174,11 @@ L["OPTIONS_ENABLE_FREE_DESCRIPTION"] =
 	"Sa position est partagée par tous vos personnages et tient bon après un rechargement ou un changement d'échelle de l'interface."
 L["OPTIONS_ICON_SHAPE"] = "Forme de l'icône"
 L["OPTIONS_ICON_SHAPE_DESCRIPTION"] =
-	"Le cercle s'accorde avec la minicarte ; le carré se range proprement à côté des boutons d'action."
+	"Cercle s'accorde avec la minicarte ; Carré se range proprement à côté des boutons d'action."
 L["OPTIONS_SHAPE_CIRCLE"] = "Cercle"
 L["OPTIONS_SHAPE_SQUARE"] = "Carré"
 L["OPTIONS_ICON_SCALE"] = "Taille de l'icône"
-L["OPTIONS_ICON_SCALE_DESCRIPTION"] = "Se redimensionne sur place : l'icône garde sa position."
+L["OPTIONS_ICON_SCALE_DESCRIPTION"] = "Se redimensionne sur place, donc l'icône garde sa position."
 L["OPTIONS_ICON_POSITION"] = "Position de l'icône"
 L["OPTIONS_RESET"] = "Réinitialiser"
 L["OPTIONS_ICON_POSITION_RESET_DESCRIPTION"] = "Replace l'icône au milieu de votre écran."
@@ -191,19 +190,43 @@ L["OPTIONS_FARM_MODE_DESCRIPTION"] =
 	"Herbes et minerais sur la même minicarte. Le Mode de collecte alterne vos capacités de pistage pendant vos déplacements, pour qu'aucune ressource ne vous échappe."
 L["OPTIONS_ENABLE_FARM"] = "Activer le Mode de collecte"
 L["OPTIONS_ENABLE_FARM_DESCRIPTION"] =
-	"Se met en pause tout seul en combat, en ville, en instance et pendant les vols. L'État du Mode de collecte, dans le menu de la minicarte, vous dit pourquoi."
+	"Se met en pause tout seul en combat, en ville et en instance, sauf si vous l'autorisez dans Conditions de sécurité. L'État du Mode de collecte, dans le menu de la minicarte, vous dit pourquoi."
 L["OPTIONS_SILENCE_TRACKING_SOUNDS"] = "Couper le son du lancement des capacités de pistage"
 L["OPTIONS_SILENCE_TRACKING_SOUNDS_DESCRIPTION"] =
 	"Seuls les changements du Mode de collecte deviennent silencieux. Le pistage que vous choisissez vous-même garde son son."
 L["OPTIONS_ZOOM_MINIMAP_OUT"] = "Dézoomer la minicarte"
 L["OPTIONS_ZOOM_MINIMAP_OUT_DESCRIPTION"] =
 	"Dézoomée au maximum, la minicarte affiche les ressources pistées de bien plus loin."
-L["OPTIONS_FARM_PAUSE_WINDOWS"] = "Pause quand une fenêtre est ouverte"
-L["OPTIONS_FARM_PAUSE_WINDOWS_DESCRIPTION"] =
-	"Désactivez pour continuer l'alternance avec la carte du monde ou une autre fenêtre ouverte, par exemple sur un second écran."
-L["OPTIONS_FARM_CONDITIONS"] = "Conditions du Mode de collecte"
-L["OPTIONS_FARM_CONDITIONS_DESCRIPTION"] =
-	"Collectez à votre façon : en monture, à pied ou dans la forme de voyage de votre classe. Le Mode de collecte alterne dans chaque état coché."
+L["OPTIONS_FARM_ALLOW_WINDOWS"] = "Quand une fenêtre est ouverte"
+L["OPTIONS_FARM_ALLOW_WINDOWS_DESCRIPTION"] =
+	"Activez pour continuer l'alternance avec la carte du monde ou une autre fenêtre ouverte, par exemple sur un second écran."
+L["OPTIONS_FARM_ALLOW_RESTING"] = "En ville et à l'auberge"
+L["OPTIONS_FARM_ALLOW_RESTING_DESCRIPTION"] =
+	"Il n'y a rien à récolter en ville ni à l'auberge. Activez pour continuer l'alternance malgré tout."
+L["OPTIONS_FARM_ALLOW_DUNGEONS"] = "En donjon et en raid"
+L["OPTIONS_FARM_ALLOW_DUNGEONS_DESCRIPTION"] =
+	"Activez pour continuer l'alternance en donjon et en raid, par exemple pour miner dans les profondeurs de Blackrock. Le Tram des profondeurs compte aussi."
+L["OPTIONS_FARM_ALLOW_BATTLEGROUNDS"] = "En champ de bataille et en arène"
+L["OPTIONS_FARM_ALLOW_BATTLEGROUNDS_DESCRIPTION"] =
+	"Activez pour continuer l'alternance en champ de bataille, par exemple pour les herbes et le minerai de la vallée d'Alterac."
+L["OPTIONS_FARM_ALLOW_COMBAT"] = "En combat"
+L["OPTIONS_FARM_ALLOW_COMBAT_DESCRIPTION"] =
+	"Chaque changement coûte un temps de recharge global. Activez pour continuer l'alternance en plein combat."
+L["OPTIONS_FARM_ALLOW_STANDING_STILL"] = "À l'arrêt"
+L["OPTIONS_FARM_ALLOW_STANDING_STILL_DESCRIPTION"] =
+	"C'est à l'arrêt que vous mangez, buvez, récoltez ou lisez. Activez pour continuer l'alternance malgré tout ; si vous êtes assis, un sort vous relève."
+L["OPTIONS_FARM_ALLOW_TARGET"] = "Avec un ennemi ciblé"
+L["OPTIONS_FARM_ALLOW_TARGET_DESCRIPTION"] =
+	"Retient le cycle pendant que vous jaugez un combat. Activez pour continuer l'alternance avec un ennemi ciblé."
+L["OPTIONS_FARM_ALLOW_TOOLTIP"] = "En lisant une infobulle"
+L["OPTIONS_FARM_ALLOW_TOOLTIP_DESCRIPTION"] =
+	"Retient le cycle pendant que vous survolez quelque chose, pour qu'aucun sort ne parte en pleine lecture. Activez pour continuer l'alternance."
+L["OPTIONS_FARM_MOVEMENT_CONDITIONS"] = "Conditions de déplacement"
+L["OPTIONS_FARM_MOVEMENT_CONDITIONS_DESCRIPTION"] =
+	"Collectez à votre façon, que ce soit en monture, à pied ou dans la forme de voyage de votre classe. Le Mode de collecte alterne dans chaque état coché."
+L["OPTIONS_FARM_SAFETY_CONDITIONS"] = "Conditions de sécurité"
+L["OPTIONS_FARM_SAFETY_CONDITIONS_DESCRIPTION"] =
+	"Le Mode de collecte se met en pause de lui-même dans chacun de ces cas. Activez-en un pour continuer d'alterner."
 L["OPTIONS_FARM_MOUNTED"] = "En monture"
 L["OPTIONS_FARM_MOUNTED_DESCRIPTION"] =
 	"Descendez de monture près d'une ressource et le cycle attend pendant que vous récoltez."
@@ -220,8 +243,7 @@ L["OPTIONS_FARM_PACK_GROUP_DESCRIPTION"] =
 L["OPTIONS_FARM_GHOST_WOLF_DESCRIPTION"] = "Idéal pour les tournées de récolte avant votre première monture."
 L["OPTIONS_CYCLE_SPEED"] = "Vitesse du cycle"
 L["OPTIONS_CYCLE_SPEED_DESCRIPTION"] =
-	"Chaque changement coûte un temps de recharge global : un cycle plus lent gêne donc moins vos propres sorts."
-L["OPTIONS_CYCLE_EVERY"] = "Alterner toutes les %s secondes"
+	"Chaque changement coûte un temps de recharge global, donc un cycle plus lent gêne moins vos propres sorts."
 L["OPTIONS_FARM_ABILITIES"] = "Capacités du Mode de collecte"
 L["TAB_FARM_ABILITIES"] = "Capacités"
 L["OPTIONS_FARM_ABILITIES_DESCRIPTION"] =
@@ -286,10 +308,10 @@ L["OPTIONS_ENABLE_COME_AND_GET_IT_DESCRIPTION"] =
 L["OPTIONS_OUTPUT_NAME"] = "Sortie par défaut"
 L["OPTIONS_OUTPUT_DESCRIPTION"] =
 	"Guilde atteint tous les membres connectés, quelles que soient leur strate et leur zone."
-L["OPTIONS_OUTPUT_NOTE"] = "Remarque : %s n'atteint que les joueurs de votre strate."
+L["OPTIONS_OUTPUT_NOTE"] = "%s n'atteint que les joueurs de votre strate."
 L["OPTIONS_OUTPUT_CHANNEL1"] = "Local (/1)"
 L["SAMPLE_EXAMPLE"] = "Exemple"
-L["SAMPLE_LOADING_ITEM"] = "Chargement de l'ID : %d"
+L["LOADING_ITEM"] = "Chargement de l'ID : %d"
 
 --------------------------------------------------------------------------------
 -- Feedback & Support

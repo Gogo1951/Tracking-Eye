@@ -1,11 +1,7 @@
 local _, ns = ...
 
 local L = ns.L
-local Desc, Spacer = ns.OptionsDesc, ns.OptionsSpacer
-local SubRow, SubLabel = ns.OptionsSubRow, ns.OptionsSubLabel
-
--- Sized to its caption with slack; never the full row width. See ns.OptionsSubRow.
-local SUB_TOGGLE_WIDTH = 3.2
+local Kit = ns.OptionsKit
 
 local function PersistentOff()
 	return not (ns.db and ns.db.profile.persistentTracking)
@@ -24,24 +20,21 @@ end
     both read the resolver.
 ]]
 local function PersistentOverrideRow(order, field, name, desc, hidden)
-	return SubRow(order, hidden or PersistentOff, {
-		{
-			type = "toggle",
-			name = SubLabel(name),
-			desc = desc,
-			width = SUB_TOGGLE_WIDTH,
-			get = function()
-				return ns.db and ns.db.profile[field]
-			end,
-			set = function(_, value)
-				if ns.db then
-					ns.db.profile[field] = value
-					ns.InvalidateFarmCache()
-					ns.TryRecastPersistent()
-				end
-				ns.RefreshSettings()
-			end,
-		},
+	return Kit.SubToggleRow(order, hidden or PersistentOff, {
+		type = "toggle",
+		name = name,
+		desc = desc,
+		get = function()
+			return ns.db and ns.db.profile[field]
+		end,
+		set = function(_, value)
+			if ns.db then
+				ns.db.profile[field] = value
+				ns.InvalidateFarmCache()
+				ns.TryRecastPersistent()
+			end
+			ns.RefreshSettings()
+		end,
 	})
 end
 
@@ -55,9 +48,9 @@ function ns.BuildPersistentTrackingOptions()
 		type = "group",
 		name = L["PERSISTENT_TRACKING"],
 		args = {
-			descPersistent = Desc(L["OPTIONS_PERSISTENT_DESCRIPTION"], 1),
-			spacePersistent = Spacer(2),
-			enablePersistent = ns.OptionsFeatureSwitch("persistentTracking", 3),
+			descPersistent = Kit.Desc(L["OPTIONS_PERSISTENT_DESCRIPTION"], 1),
+			spacePersistent = Kit.Spacer(2),
+			enablePersistent = Kit.FeatureSwitch("persistentTracking", 3),
 			fishingPoleFishRow = PersistentOverrideRow(
 				3.1,
 				"fishingPoleFish",

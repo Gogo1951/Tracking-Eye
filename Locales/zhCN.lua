@@ -41,7 +41,7 @@ L["FARM_PAUSED_RESTING"] = "位于城镇或旅店。"
 L["FARM_PAUSED_NO_ABILITIES"] = "未勾选任何采集模式技能。"
 L["FARM_PAUSED_NOT_LEARNED"] = "您尚未学会任何已勾选的采集模式技能。"
 L["FARM_PAUSED_CAT_FORM_NAMED"] = "%s追踪只在%s下循环。"
-L["FARM_PAUSED_NO_STATES"] = "未勾选任何采集模式条件。"
+L["FARM_PAUSED_NO_STATES"] = "未勾选任何移动条件。"
 L["FARM_PAUSED_NOT_MOUNTED"] = "未骑乘。"
 L["FARM_PAUSED_NOT_TRAVEL"] = "未处于旅行类形态。"
 L["FARM_PAUSED_NOT_ASPECT_NAMED"] = "未使用%s。"
@@ -78,7 +78,6 @@ L["MENU_MORE_FEATURES"] = "更多功能"
 L["MENU_MORE"] = "还有 %d 项"
 L["MENU_FEATURE_COUNT_ON"] = "%d 项开启"
 L["MENU_FEATURE_COUNT_OFF"] = "%d 项关闭"
-L["MENU_SHORTCUT"] = "快捷操作：右键点击小地图按钮。"
 
 L["MENU_OPTIONS"] = "Tracking Eye 选项"
 
@@ -139,7 +138,7 @@ L["OPTIONS_COMMAND_DESCRIPTION"] = "打开此插件的选项界面。"
 -- Persistent Tracking
 
 L["OPTIONS_PERSISTENT_DESCRIPTION"] =
-	"再也不会丢失追踪：死亡、变形或切换区域后，它都会立即恢复。"
+	"再也不会丢失追踪。死亡、变形或切换区域后，它都会立即恢复。"
 L["OPTIONS_ENABLE_PERSISTENT"] = "启用持久追踪"
 L["OPTIONS_ENABLE_PERSISTENT_DESCRIPTION"] =
 	"会等到您脱离战斗再施放，绝不会在战斗中占用公共冷却时间。"
@@ -168,7 +167,7 @@ L["OPTIONS_ENABLE_FREE"] = "启用自由移动模式"
 L["OPTIONS_ENABLE_FREE_DESCRIPTION"] =
 	"它的位置由您的所有角色共用，重载界面或调整界面缩放后也会保持不变。"
 L["OPTIONS_ICON_SHAPE"] = "图标形状"
-L["OPTIONS_ICON_SHAPE_DESCRIPTION"] = "圆形与小地图相配；方形可以整齐地放在动作条旁边。"
+L["OPTIONS_ICON_SHAPE_DESCRIPTION"] = "圆形与小地图相配；方形可以整齐地放在动作条按钮旁边。"
 L["OPTIONS_SHAPE_CIRCLE"] = "圆形"
 L["OPTIONS_SHAPE_SQUARE"] = "方形"
 L["OPTIONS_ICON_SCALE"] = "图标大小"
@@ -184,18 +183,42 @@ L["OPTIONS_FARM_MODE_DESCRIPTION"] =
 	"草药和矿石尽在同一张小地图上。采集模式会在您旅行时轮换追踪技能，不放过任何一个采集点。"
 L["OPTIONS_ENABLE_FARM"] = "启用采集模式"
 L["OPTIONS_ENABLE_FARM_DESCRIPTION"] =
-	"在战斗中、城镇里、副本内和飞行途中会自动暂停。小地图菜单中的采集模式状态会显示原因。"
+	"在战斗中、城镇里和副本内会自动暂停，除非您在安全条件中允许。小地图菜单中的采集模式状态会显示原因。"
 L["OPTIONS_SILENCE_TRACKING_SOUNDS"] = "静音追踪技能的施法音效"
 L["OPTIONS_SILENCE_TRACKING_SOUNDS_DESCRIPTION"] =
 	"只有采集模式自己的切换会静音。您亲自选择的追踪仍会发出声音。"
 L["OPTIONS_ZOOM_MINIMAP_OUT"] = "缩小小地图"
 L["OPTIONS_ZOOM_MINIMAP_OUT_DESCRIPTION"] = "小地图缩到最小后，能显示远得多的已追踪资源点。"
-L["OPTIONS_FARM_PAUSE_WINDOWS"] = "窗口打开时暂停"
-L["OPTIONS_FARM_PAUSE_WINDOWS_DESCRIPTION"] =
-	"关闭后，打开世界地图或其他窗口时仍会继续轮换，例如放在第二台显示器上时。"
-L["OPTIONS_FARM_CONDITIONS"] = "采集模式条件"
-L["OPTIONS_FARM_CONDITIONS_DESCRIPTION"] =
-	"随心采集：骑乘、步行或使用本职业的旅行形态皆可。采集模式会在您勾选的任一状态下循环。"
+L["OPTIONS_FARM_ALLOW_WINDOWS"] = "窗口打开时"
+L["OPTIONS_FARM_ALLOW_WINDOWS_DESCRIPTION"] =
+	"开启后，打开世界地图或其他窗口时仍会继续轮换，例如放在第二台显示器上时。"
+L["OPTIONS_FARM_ALLOW_RESTING"] = "在城镇和旅店中"
+L["OPTIONS_FARM_ALLOW_RESTING_DESCRIPTION"] =
+	"城市和旅店里没有可采集的东西。开启后仍会在那里继续轮换。"
+L["OPTIONS_FARM_ALLOW_DUNGEONS"] = "在地下城和团队副本中"
+L["OPTIONS_FARM_ALLOW_DUNGEONS_DESCRIPTION"] =
+	"开启后在地下城和团队副本中仍会继续轮换，例如在黑石深渊采矿时。矿道地铁也算在内。"
+L["OPTIONS_FARM_ALLOW_BATTLEGROUNDS"] = "在战场和竞技场中"
+L["OPTIONS_FARM_ALLOW_BATTLEGROUNDS_DESCRIPTION"] =
+	"开启后在战场中仍会继续轮换，例如在奥特兰克山谷寻找草药和矿石时。"
+L["OPTIONS_FARM_ALLOW_COMBAT"] = "战斗中"
+L["OPTIONS_FARM_ALLOW_COMBAT_DESCRIPTION"] =
+	"每次切换都会占用一次公共冷却时间。开启后战斗中仍会继续轮换。"
+L["OPTIONS_FARM_ALLOW_STANDING_STILL"] = "站着不动时"
+L["OPTIONS_FARM_ALLOW_STANDING_STILL_DESCRIPTION"] =
+	"站着不动时，您通常在进食、喝水、采集或阅读。开启后仍会继续轮换；如果您坐着，施法会让您站起来。"
+L["OPTIONS_FARM_ALLOW_TARGET"] = "以敌人为目标时"
+L["OPTIONS_FARM_ALLOW_TARGET_DESCRIPTION"] =
+	"在您评估战斗时暂停循环。开启后以敌人为目标时仍会继续轮换。"
+L["OPTIONS_FARM_ALLOW_TOOLTIP"] = "查看提示信息时"
+L["OPTIONS_FARM_ALLOW_TOOLTIP_DESCRIPTION"] =
+	"鼠标悬停在物体上时暂停循环，免得阅读中途施法。开启后仍会继续轮换。"
+L["OPTIONS_FARM_MOVEMENT_CONDITIONS"] = "移动条件"
+L["OPTIONS_FARM_MOVEMENT_CONDITIONS_DESCRIPTION"] =
+	"随心采集，无论是骑乘、步行还是使用本职业的旅行形态。采集模式会在您勾选的任一状态下循环。"
+L["OPTIONS_FARM_SAFETY_CONDITIONS"] = "安全条件"
+L["OPTIONS_FARM_SAFETY_CONDITIONS_DESCRIPTION"] =
+	"采集模式会在以下每种情况下自动暂停。开启其中一项即可在该情况下继续循环。"
 L["OPTIONS_FARM_MOUNTED"] = "骑乘时"
 L["OPTIONS_FARM_MOUNTED_DESCRIPTION"] = "在采集点下马后，循环会等您采集完毕。"
 L["OPTIONS_FARM_NOT_MOUNTED"] = "未骑乘"
@@ -210,7 +233,6 @@ L["OPTIONS_FARM_GHOST_WOLF_DESCRIPTION"] = "获得第一匹坐骑之前跑图采
 L["OPTIONS_CYCLE_SPEED"] = "循环速度"
 L["OPTIONS_CYCLE_SPEED_DESCRIPTION"] =
 	"每次切换都会占用一次公共冷却时间，因此循环越慢，越少干扰您自己的施法。"
-L["OPTIONS_CYCLE_EVERY"] = "每 %s 秒切换"
 L["OPTIONS_FARM_ABILITIES"] = "采集模式技能"
 L["TAB_FARM_ABILITIES"] = "技能"
 L["OPTIONS_FARM_ABILITIES_DESCRIPTION"] =
@@ -273,10 +295,10 @@ L["OPTIONS_ENABLE_COME_AND_GET_IT_DESCRIPTION"] =
 L["OPTIONS_OUTPUT_NAME"] = "默认输出"
 L["OPTIONS_OUTPUT_DESCRIPTION"] =
 	"公会频道会送达所有在线的公会成员，无论其位于哪个位面或区域。"
-L["OPTIONS_OUTPUT_NOTE"] = "注意：%s 只能送达与您处于同一位面的玩家。"
+L["OPTIONS_OUTPUT_NOTE"] = "%s 只能送达与您处于同一位面的玩家。"
 L["OPTIONS_OUTPUT_CHANNEL1"] = "本地 (/1)"
 L["SAMPLE_EXAMPLE"] = "示例"
-L["SAMPLE_LOADING_ITEM"] = "正在加载 ID：%d"
+L["LOADING_ITEM"] = "正在加载 ID：%d"
 
 --------------------------------------------------------------------------------
 -- Feedback & Support
