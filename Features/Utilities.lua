@@ -108,6 +108,20 @@ function ns.KnowsHuntAbility()
 	return false
 end
 
+-- True when this character knows two or more tracking abilities, Cat Form-only ones included, so Farm Mode has something to cycle.
+function ns.KnowsFarmCycle()
+	local known = 0
+	for _, spellId in ipairs(ns.TRACKING_IDS) do
+		if IsPlayerSpell(spellId) then
+			known = known + 1
+			if known >= 2 then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 --------------------------------------------------------------------------------
 -- Game Names
 --------------------------------------------------------------------------------
@@ -454,19 +468,21 @@ end
 --[[
     ns.CanCast for Farm Mode's cycle, its key binding included: the same
     all-clear, except combat holds it only while Safety Conditionals' In Combat
-    is off. Every other automatic cast keeps ns.CanCast.
+    is off, and stealth only while its While Stealthed is off. Every other
+    automatic cast keeps ns.CanCast.
 ]]
 function ns.CanFarmCast()
-	if UnitAffectingCombat("player") and not (ns.db and ns.db.profile.farmPauseCombat) then
-		return not (
-			UnitIsDeadOrGhost("player")
-			or IsStealthed()
-			or ns.IsPlayerCasting()
-			or ns.state.lootWindowOpen
-			or GetCursorInfo()
-		)
-	end
-	return ns.CanCast()
+	local profile = ns.db and ns.db.profile
+	local holdCombat = not profile or profile.farmPauseCombat
+	local holdStealth = not profile or profile.farmPauseStealth
+	return not (
+		UnitIsDeadOrGhost("player")
+		or (holdStealth and IsStealthed())
+		or ns.IsPlayerCasting()
+		or (holdCombat and UnitAffectingCombat("player"))
+		or ns.state.lootWindowOpen
+		or GetCursorInfo()
+	)
 end
 
 --[[

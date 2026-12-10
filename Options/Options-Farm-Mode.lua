@@ -398,6 +398,12 @@ function ns.BuildFarmModeOptions()
 			L["OPTIONS_FARM_ALLOW_COMBAT_DESCRIPTION"],
 			34
 		),
+		farmPauseStealth = PauseToggle(
+			"farmPauseStealth",
+			L["OPTIONS_FARM_ALLOW_STEALTH"],
+			L["OPTIONS_FARM_ALLOW_STEALTH_DESCRIPTION"],
+			35
+		),
 		farmPauseTarget = PauseToggle(
 			"farmPauseTarget",
 			L["OPTIONS_FARM_ALLOW_TARGET"],

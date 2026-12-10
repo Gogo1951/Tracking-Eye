@@ -18,6 +18,24 @@ L["KEY_BINDINGS_LOCATION"] =
 	"Abre el menú del juego, ve a %s y luego a %s. Allí encontrarás la sección de Tracking Eye."
 
 --------------------------------------------------------------------------------
+-- Come & Get It Handover
+--------------------------------------------------------------------------------
+
+--[[
+    Handover-Kit's popups. {old} is Come & Get It, {new} is Tracking Eye and
+    {keys} is Ctrl+C or Cmd+C; keep each {word} as written, in any order.
+]]
+
+L["HANDOVER_TAKEN_OVER"] = "{old} ahora forma parte de {new}. Todos tus ajustes se migraron y {old} se desactivó."
+L["HANDOVER_DISABLED_AGAIN"] = "{old} ahora forma parte de {new}, así que se desactivó de nuevo."
+L["HANDOVER_RELOAD"] = "¿Recargar ahora para terminar?"
+L["HANDOVER_RELOAD_NOW"] = "Recargar ahora"
+L["HANDOVER_LATER"] = "Más tarde"
+L["HANDOVER_INSTALL"] = "{old} ahora forma parte de {new}. Instala {new} para seguir recibiendo actualizaciones."
+L["HANDOVER_COPY_HINT"] = "Presiona {keys} para copiar el enlace."
+L["HANDOVER_OKAY"] = "Aceptar"
+
+--------------------------------------------------------------------------------
 -- Feature Names
 --------------------------------------------------------------------------------
 
@@ -73,6 +91,7 @@ L["MENU_PERSISTENT_DESCRIPTION"] = "Recupera tu rastreo cuando mueres, cambias d
 L["MENU_FARM_DESCRIPTION"] = "Alterna tus habilidades de rastreo mientras viajas."
 L["MENU_FARM_PAUSED_REASON"] = "Motivo de la pausa: %s"
 L["MENU_TARGET_DESCRIPTION"] = "Rastrea la especie de cualquier criatura que tengas como objetivo."
+L["MENU_TARGET_NOTE"] = "Puede que no funcione en todas las instancias."
 L["MENU_TOGGLE"] = "Alternar"
 L["MENU_CLICK_RIGHT"] = "Clic derecho"
 L["MENU_MORE_FEATURES"] = "Más funciones"
@@ -99,8 +118,9 @@ L["BINDING_NOTHING_TO_CYCLE"] =
 --[[
     Each section's description sells the feature. Each control's description is
     its mouseover tooltip: a pro tip the label and section don't already say. The
-    mini-map menu reuses a control's label and description as its row's tooltip;
-    the menu's feature summaries are the MENU_*_DESCRIPTION strings above.
+    mini-map menu reuses a control's label, never its description, since menu
+    rows have no tooltip; the menu's feature summaries are the
+    MENU_*_DESCRIPTION strings above.
 ]]
 
 -- General
@@ -210,6 +230,9 @@ L["OPTIONS_FARM_ALLOW_BATTLEGROUNDS_DESCRIPTION"] =
 L["OPTIONS_FARM_ALLOW_COMBAT"] = "En combate"
 L["OPTIONS_FARM_ALLOW_COMBAT_DESCRIPTION"] =
 	"Cada cambio cuesta un tiempo de reutilización global. Actívalo para seguir alternando en plena pelea."
+L["OPTIONS_FARM_ALLOW_STEALTH"] = "En sigilo"
+L["OPTIONS_FARM_ALLOW_STEALTH_DESCRIPTION"] =
+	"El sigilo sirve para pasar desapercibido. Actívalo para seguir alternando igualmente."
 L["OPTIONS_FARM_ALLOW_STANDING_STILL"] = "Al estar quieto"
 L["OPTIONS_FARM_ALLOW_STANDING_STILL_DESCRIPTION"] =
 	"Estar quieto es cuando comes, bebes, recolectas o lees. Actívalo para seguir alternando igualmente; si estás sentado, un hechizo te levanta."
@@ -283,7 +306,8 @@ L["MATCH_MINE"] = "Minería"
     the placeholder.
 
     Don't add a raid marker or the add-on name: WoW Forever blocks raid markers
-    in chat, and the line reads as the player talking.
+    in numbered channels such as Local (/1), and the line reads as the player
+    talking.
 ]]
 
 L["MSG_FORMAT_LOCKED"] = "¡Ey, Pícaros! %s (%s, %s) en %s."

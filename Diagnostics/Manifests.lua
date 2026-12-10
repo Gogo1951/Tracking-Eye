@@ -338,6 +338,67 @@ ns.DIAGNOSTIC_API_CHECKS = {
 			return type(C_AddOns) == "table" and type(C_AddOns.GetNumAddOns) == "function"
 		end,
 	},
+	-- Handover-Kit: taking Come & Get It over.
+	{
+		"C_AddOns.IsAddOnLoaded",
+		function()
+			return type(C_AddOns) == "table" and type(C_AddOns.IsAddOnLoaded) == "function"
+		end,
+	},
+	{
+		"IsAddOnLoaded (legacy)",
+		function()
+			return type(_G.IsAddOnLoaded) == "function"
+		end,
+	},
+	{
+		"C_AddOns.DisableAddOn",
+		function()
+			return type(C_AddOns) == "table" and type(C_AddOns.DisableAddOn) == "function"
+		end,
+	},
+	{
+		"DisableAddOn (legacy)",
+		function()
+			return type(_G.DisableAddOn) == "function"
+		end,
+	},
+	{
+		"CreateFrame",
+		function()
+			return type(CreateFrame) == "function"
+		end,
+	},
+	{
+		"UnitName",
+		function()
+			return type(_G.UnitName) == "function"
+		end,
+	},
+	{
+		"GetRealmName",
+		function()
+			return type(_G.GetRealmName) == "function"
+		end,
+	},
+	{
+		"ReloadUI",
+		function()
+			return type(_G.ReloadUI) == "function"
+		end,
+	},
+	{
+		"StaticPopupDialogs",
+		function()
+			return type(_G.StaticPopupDialogs) == "table"
+		end,
+	},
+	{
+		"StaticPopup_Show",
+		function()
+			return type(_G.StaticPopup_Show) == "function"
+		end,
+	},
 	-- Farm Mode's window sweep and mini-map zoom.
 	{
 		"UIPanelWindows",
@@ -406,11 +467,11 @@ ns.DIAGNOSTIC_API_CHECKS = {
 			return type(GameTooltip) == "table" and type(GameTooltip.IsShown) == "function"
 		end,
 	},
-	-- Farm Mode's tooltip hold tells our own tooltip from everyone else's by its owner.
+	-- Farm Mode's tooltip hold (ns.IsTooltipShowing).
 	{
-		"GameTooltip.GetOwner",
+		"GameTooltip.IsVisible",
 		function()
-			return type(GameTooltip) == "table" and type(GameTooltip.GetOwner) == "function"
+			return type(GameTooltip) == "table" and type(GameTooltip.IsVisible) == "function"
 		end,
 	},
 	{
@@ -964,6 +1025,8 @@ function ns:BuildFarmContextReport()
 		OnOff(db.muteCycleSound),
 		tostring(GetCVar("Sound_EnableSFX"))
 	)
+	-- The menu shows Farm Mode's block only to a character that knows two or more tracking abilities.
+	lines[#lines + 1] = string.format("knows two or more tracking abilities: %s", tostring(ns.KnowsFarmCycle()))
 	local mutedValue = ns.GetCycleMutedValue()
 	local tickerRunning, farmIndex = ns.GetFarmTickerState()
 	lines[#lines + 1] = string.format(
@@ -1044,7 +1107,7 @@ function ns:BuildFarmContextReport()
 	)
 	-- moving is the boolean, never the raw speed, which can be secret on WoW Forever.
 	lines[#lines + 1] = string.format(
-		"  attackable target: %s // other tooltip: %s // own menu: %s // moving: %s",
+		"  attackable target: %s // tooltip shown: %s // own menu: %s // moving: %s",
 		tostring(ns.HasAttackableTarget()),
 		tostring(ns.IsTooltipShowing()),
 		tostring(ns.IsOwnMenuShowing()),
@@ -1066,11 +1129,12 @@ function ns:BuildFarmContextReport()
 		tostring(ns.CanFarmCast())
 	)
 	lines[#lines + 1] = string.format(
-		"  Farm Mode pauses (saved; Safety Conditionals shows the opposite): resting=%s dungeons=%s battlegrounds=%s combat=%s standingStill=%s target=%s tooltip=%s",
+		"  Farm Mode pauses (saved; Safety Conditionals shows the opposite): resting=%s dungeons=%s battlegrounds=%s combat=%s stealth=%s standingStill=%s target=%s tooltip=%s",
 		tostring(profile.farmPauseResting),
 		tostring(profile.farmPauseDungeons),
 		tostring(profile.farmPauseBattlegrounds),
 		tostring(profile.farmPauseCombat),
+		tostring(profile.farmPauseStealth),
 		tostring(profile.farmPauseStandingStill),
 		tostring(profile.farmPauseTarget),
 		tostring(profile.farmPauseTooltip)
@@ -1148,6 +1212,16 @@ function ns:BuildComeAndGetItContextReport()
 		OnOff(db.comeAndGetIt),
 		tostring(db.comeAndGetItOutput),
 		command or string.format("unknown key, falls back to %s", ns.DEFAULT_OUTPUT_CHANNEL)
+	)
+	-- Handover-Kit's takeover of the retired Come & Get It add-on (Features/Core.lua), recorded in global.handover.
+	local isAddOnLoaded = (C_AddOns and C_AddOns.IsAddOnLoaded) or _G.IsAddOnLoaded
+	local handover = type(db.handover) == "table" and db.handover.ComeAndGetIt or nil
+	lines[#lines + 1] = string.format(
+		"Come & Get It add-on loaded: %s // ComeAndGetItDB present: %s // settings copied: %s // account settings applied: %s",
+		isAddOnLoaded and tostring(isAddOnLoaded("ComeAndGetIt") and true or false) or "n/a",
+		tostring(type(_G.ComeAndGetItDB) == "table"),
+		tostring(type(handover) == "table" and type(handover.copy) == "table"),
+		tostring(type(handover) == "table" and handover.account == true)
 	)
 	lines[#lines + 1] = string.format(
 		"Locked-chest error: %s = %q",

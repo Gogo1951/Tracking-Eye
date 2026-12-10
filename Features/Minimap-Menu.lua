@@ -28,8 +28,6 @@ local Kit = ns.MenuKit
       - A row for one class's spell shows only to a character who knows that
         spell; the options page lists every row, for profiles shared across
         classes. Hiding a row never changes its setting.
-      - A switch's tooltip is its option's tooltip, and a Toggle row's is its
-        Enable option's.
       - A pick from a set (an ability) closes the menu; a switch leaves it open.
       - Free Placement Mode and Come & Get It aren't changed mid-session, so each
         is one On/Off row in the More Features flyout rather than a block. Free
@@ -110,21 +108,6 @@ local function KnownAbilities(includeCatFormOnly)
 	return list
 end
 
-local function SpellTooltip(spellId)
-	return function(tooltip)
-		tooltip:SetSpellByID(spellId)
-		if ns.CAT_FORM_ONLY[spellId] then
-			tooltip:AddLine(
-				L["OPTIONS_FARM_CAT_FORM_NOTE_NAMED"]:format(ns.GetSpellNameText(ns.SPELLS.CAT)),
-				0.8,
-				0.8,
-				0.8,
-				true
-			)
-		end
-	end
-end
-
 --------------------------------------------------------------------------------
 -- Actions
 --------------------------------------------------------------------------------
@@ -178,6 +161,7 @@ local FARM_PAUSES = {
 	{ field = "farmPauseDungeons", name = "OPTIONS_FARM_ALLOW_DUNGEONS" },
 	{ field = "farmPauseBattlegrounds", name = "OPTIONS_FARM_ALLOW_BATTLEGROUNDS" },
 	{ field = "farmPauseCombat", name = "OPTIONS_FARM_ALLOW_COMBAT" },
+	{ field = "farmPauseStealth", name = "OPTIONS_FARM_ALLOW_STEALTH" },
 	{ field = "farmPauseTarget", name = "OPTIONS_FARM_ALLOW_TARGET" },
 	{ field = "farmPauseTooltip", name = "OPTIONS_FARM_ALLOW_TOOLTIP" },
 	{ field = "farmPauseForWindows", name = "OPTIONS_FARM_ALLOW_WINDOWS" },
@@ -213,7 +197,6 @@ local function MovementRows(profile)
 		kind = "toggle",
 		left = stillName,
 		on = not profile.farmPauseStandingStill,
-		tooltip = Kit.OptionTooltip(stillName, L["OPTIONS_FARM_ALLOW_STANDING_STILL_DESCRIPTION"]),
 		onClick = function()
 			profile.farmPauseStandingStill = not profile.farmPauseStandingStill
 		end,
@@ -221,16 +204,14 @@ local function MovementRows(profile)
 	return rows
 end
 
--- Safety Conditionals' switches, each On where its field doesn't pause. None is gated by class: every character sees all seven.
+-- Safety Conditionals' switches, each On where its field doesn't pause. None is gated by class: every character sees all of them.
 local function SafetyRows(profile)
 	local rows = {}
 	for _, pause in ipairs(FARM_PAUSES) do
-		local name = L[pause.name]
 		rows[#rows + 1] = {
 			kind = "toggle",
-			left = name,
+			left = L[pause.name],
 			on = not profile[pause.field],
-			tooltip = Kit.OptionTooltip(name, L[pause.name .. "_DESCRIPTION"]),
 			onClick = function()
 				profile[pause.field] = not profile[pause.field]
 			end,
@@ -245,9 +226,17 @@ function FLYOUTS.movement()
 	return profile.farmMode and MovementRows(profile) or {}
 end
 
+-- Safety Conditionals opens with the line saying what On means there, since a menu row has no tooltip to say it.
 function FLYOUTS.safety()
 	local profile = ns.db.profile
-	return profile.farmMode and SafetyRows(profile) or {}
+	if not profile.farmMode then
+		return {}
+	end
+	local entries = { { kind = "description", left = L["OPTIONS_FARM_SAFETY_CONDITIONS_DESCRIPTION"] } }
+	for _, row in ipairs(SafetyRows(profile)) do
+		entries[#entries + 1] = row
+	end
+	return entries
 end
 
 --[[
@@ -263,7 +252,6 @@ local function PersistentPickRows()
 			kind = "choice",
 			left = SpellText(data.id, data.name),
 			selected = profile.selectedSpellId == data.id,
-			tooltip = SpellTooltip(data.id),
 			closes = true,
 			onClick = function()
 				PickPersistent(data.id)
@@ -344,10 +332,11 @@ end
 
 --[[
     While Farm Mode is on: Farm Mode Status and, while paused, why; Tracking
-    Now; Cycle Speed, whose own flyout picks it; the abilities to cycle; the
-    Movement Conditionals and Safety Conditionals, each a row opening its own
-    flyout, with their counts; and the extras. Farm Mode Abilities lists what this character
-    knows; the options page lists every ability for shared profiles.
+    Now; Cycle Speed, whose own flyout picks it; the abilities to cycle, a
+    Cat Form-only one with a gray line under it; the Movement Conditionals and
+    Safety Conditionals, each a row opening its own flyout, with their counts;
+    and the extras. Farm Mode Abilities lists what this character knows; the
+    options page lists every ability for shared profiles.
 ]]
 function FLYOUTS.farm()
 	local profile = ns.db.profile
@@ -383,7 +372,6 @@ function FLYOUTS.farm()
 		left = L["OPTIONS_CYCLE_SPEED"],
 		right = L["MENU_CYCLE_EVERY"]:format(ns.FormatFarmInterval(profile.farmInterval)),
 		submenu = "speed",
-		tooltip = Kit.OptionTooltip(L["OPTIONS_CYCLE_SPEED"], L["OPTIONS_CYCLE_SPEED_DESCRIPTION"]),
 	}
 
 	local cycleSpells = profile.farmCycleSpells or {}
@@ -400,7 +388,6 @@ function FLYOUTS.farm()
 			kind = "toggle",
 			left = SpellText(data.id, data.name),
 			on = cycleSpells[data.id] and true or false,
-			tooltip = SpellTooltip(data.id),
 			onClick = function()
 				if profile.farmCycleSpells then
 					-- An explicit boolean, never nil: AceDB re-adds an absent default-true entry at login.
@@ -409,10 +396,17 @@ function FLYOUTS.farm()
 				end
 			end,
 		}
+		-- A Cat Form-only ability says so on a gray line under it.
+		if ns.CAT_FORM_ONLY[data.id] then
+			entries[#entries + 1] = {
+				kind = "note",
+				left = L["OPTIONS_FARM_CAT_FORM_NOTE_NAMED"]:format(ns.GetSpellNameText(ns.SPELLS.CAT)),
+			}
+		end
 	end
 
 	-- Each set of conditions is a gold row opening its own flyout, its switches counted On and Off like More Features.
-	local function ConditionsRow(title, desc, rows, submenu)
+	local function ConditionsRow(title, rows, submenu)
 		local on = 0
 		for _, row in ipairs(rows) do
 			if row.on then
@@ -424,21 +418,10 @@ function FLYOUTS.farm()
 			left = title,
 			right = CountText(on, #rows),
 			submenu = submenu,
-			tooltip = Kit.OptionTooltip(title, desc),
 		}
 	end
-	ConditionsRow(
-		L["OPTIONS_FARM_MOVEMENT_CONDITIONS"],
-		L["OPTIONS_FARM_MOVEMENT_CONDITIONS_DESCRIPTION"],
-		MovementRows(profile),
-		"movement"
-	)
-	ConditionsRow(
-		L["OPTIONS_FARM_SAFETY_CONDITIONS"],
-		L["OPTIONS_FARM_SAFETY_CONDITIONS_DESCRIPTION"],
-		SafetyRows(profile),
-		"safety"
-	)
+	ConditionsRow(L["OPTIONS_FARM_MOVEMENT_CONDITIONS"], MovementRows(profile), "movement")
+	ConditionsRow(L["OPTIONS_FARM_SAFETY_CONDITIONS"], SafetyRows(profile), "safety")
 
 	entries[#entries + 1] = Kit.Separator()
 	entries[#entries + 1] = Kit.Toggle(
@@ -509,33 +492,40 @@ local function BuildMainEntries()
 		},
 	})
 
-	-- Farm Mode: Active in green, Paused or Off in gray. While paused, a labelled gray note under the description says why.
-	state, stateColor = Kit.OnOff(false)
-	local farmNote
-	if profile.farmMode then
-		local reason, reasonState = ns.GetFarmPauseReason()
-		if reason then
-			state, stateColor = L["FARM_STATUS_PAUSED"], "MUTED"
-			farmNote = L["MENU_FARM_PAUSED_REASON"]:format(ns.FormatFarmPauseReason(reason, reasonState))
-		else
-			state, stateColor = L["FARM_STATUS_ACTIVE"], "ON"
+	--[[
+		Farm Mode: Active in green, Paused or Off in gray. While paused, a labelled
+		gray note under the description says why. Only for a character with two or
+		more tracking abilities, since with one there is nothing to cycle; hiding
+		it never changes the setting, and the options page always shows it.
+	]]
+	if ns.KnowsFarmCycle() then
+		state, stateColor = Kit.OnOff(false)
+		local farmNote
+		if profile.farmMode then
+			local reason, reasonState = ns.GetFarmPauseReason()
+			if reason then
+				state, stateColor = L["FARM_STATUS_PAUSED"], "MUTED"
+				farmNote = L["MENU_FARM_PAUSED_REASON"]:format(ns.FormatFarmPauseReason(reason, reasonState))
+			else
+				state, stateColor = L["FARM_STATUS_ACTIVE"], "ON"
+			end
 		end
+		Kit.FeatureBlock(entries, {
+			key = "farm",
+			title = L["TAB_FARM_MODE"],
+			state = state,
+			stateColor = stateColor,
+			description = L["MENU_FARM_DESCRIPTION"],
+			note = farmNote,
+			toggle = {
+				name = L["OPTIONS_ENABLE_FARM"],
+				desc = L["OPTIONS_ENABLE_FARM_DESCRIPTION"],
+				flip = function()
+					ns.RunMenuJob("farm")
+				end,
+			},
+		})
 	end
-	Kit.FeatureBlock(entries, {
-		key = "farm",
-		title = L["TAB_FARM_MODE"],
-		state = state,
-		stateColor = stateColor,
-		description = L["MENU_FARM_DESCRIPTION"],
-		note = farmNote,
-		toggle = {
-			name = L["OPTIONS_ENABLE_FARM"],
-			desc = L["OPTIONS_ENABLE_FARM_DESCRIPTION"],
-			flip = function()
-				ns.RunMenuJob("farm")
-			end,
-		},
-	})
 
 	--[[
 		Only for a character with an ability a hunt can cast: a druid's Cat Form
@@ -550,6 +540,7 @@ local function BuildMainEntries()
 			state = state,
 			stateColor = stateColor,
 			description = L["MENU_TARGET_DESCRIPTION"],
+			note = L["MENU_TARGET_NOTE"],
 			toggle = {
 				name = L["OPTIONS_ENABLE_TARGET_TRACKING"],
 				desc = L["OPTIONS_ENABLE_TARGET_TRACKING_DESCRIPTION"],

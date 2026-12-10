@@ -35,7 +35,7 @@ Mini-map tracking menu and auto switcher for herb and ore gathering. Cycles Find
 
 <img width="800" alt="README-Infographic-Come-and-Get-It" src="https://github.com/user-attachments/assets/5405d5d6-f7cb-486b-9bcc-7a2531aa0695" />
 
-* **Be the Hero** // Right-click an herb you can't pick, a vein you can't mine, or a locked chest, and a callout with its coordinates lands in your chat box.
+* **Be the Hero** // Right-Click an herb you can't pick, a vein you can't mine, or a locked chest, and a callout with its coordinates lands in your chat box.
 * **Nothing Goes Out by Accident** // It only writes the line. You press Enter to send it.
 * **Your Channel** // Send it to Local, Guild, Party, Say, or Yell, or switch it off.
 

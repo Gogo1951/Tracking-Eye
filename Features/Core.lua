@@ -188,6 +188,48 @@ local function MigrateComeAndGetItScope()
 end
 
 --------------------------------------------------------------------------------
+-- Come & Get It Handover
+--------------------------------------------------------------------------------
+
+--[[
+    Come & Get It is now part of Tracking Eye. Handover-Kit keeps a copy of its
+    saved settings, fills this account in from it once, and turns it off for
+    every character. Every Come & Get It setting is account-wide here, so no
+    profile step; its welcome-line switch is not carried over.
+]]
+local COME_AND_GET_IT_DEFAULTS = { profile = { defaultOutput = "channel1" } } -- Come & Get It's own default
+
+local function IsOutputChannel(key)
+	for _, channel in ipairs(ns.OUTPUT_CHANNELS) do
+		if channel.key == key then
+			return true
+		end
+	end
+	return false
+end
+
+local function TakeOverComeAndGetIt()
+	ns.HandoverKit.TakeOver({
+		folder = "ComeAndGetIt",
+		title = "Come & Get It",
+		savedVariables = "ComeAndGetItDB",
+		db = ns.db,
+		defaults = COME_AND_GET_IT_DEFAULTS,
+		applyAccount = function(data)
+			ns.db.global.comeAndGetIt = true -- the player was running it
+			-- Come & Get It shared one "Default" profile; found the way the kit finds it.
+			local profileKeys = data.profileKeys
+			local oldProfileName = type(profileKeys) == "table" and profileKeys[ns.db.keys.char] or "Default"
+			local profile = type(data.profiles) == "table" and data.profiles[oldProfileName]
+			local output = type(profile) == "table" and profile.defaultOutput
+			if IsOutputChannel(output) then
+				ns.db.global.comeAndGetItOutput = output
+			end
+		end,
+	})
+end
+
+--------------------------------------------------------------------------------
 -- Event Handling
 --------------------------------------------------------------------------------
 
@@ -206,6 +248,9 @@ eventFrame:SetScript("OnEvent", function(_, event, arg1, ...)
             ]]
 		ns.db = LibStub("AceDB-3.0"):New(ns.SAVED_VARIABLES_NAME, ns.DATABASE_DEFAULTS)
 		PruneOtherClientCharacters()
+		if ns.HandoverKit then
+			TakeOverComeAndGetIt()
+		end
 		MigrateComeAndGetItScope() -- MIGRATION (remove after 2026-12-13)
 
 		for _, message in ipairs({ "OnProfileChanged", "OnProfileCopied", "OnProfileReset" }) do

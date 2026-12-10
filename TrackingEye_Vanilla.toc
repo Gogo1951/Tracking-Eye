@@ -24,6 +24,7 @@
 ## X-Wago-ID: qGZOMXNd
 
 ## SavedVariables: TrackingEyeDB
+## OptionalDeps: ComeAndGetIt
 
 # Includes
 Includes/Libraries/LibStub/LibStub.lua
@@ -66,6 +67,7 @@ Data/Default-Settings.lua
 # Tracking Eye
 Features/Core.lua
 Features/Utilities.lua
+Features/Handover-Kit.lua
 Features/Announcements.lua
 Features/Tracking-State.lua
 Features/Persistent-Tracking.lua

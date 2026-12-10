@@ -17,6 +17,24 @@ L["CHAT_KEY_BINDINGS_IN_COMBAT"] = "出于安全考虑，战斗中无法打开�
 L["KEY_BINDINGS_LOCATION"] = "打开游戏菜单，点击%s，再点击%s，然后找到 Tracking Eye 分类。"
 
 --------------------------------------------------------------------------------
+-- Come & Get It Handover
+--------------------------------------------------------------------------------
+
+--[[
+    Handover-Kit's popups. {old} is Come & Get It, {new} is Tracking Eye and
+    {keys} is Ctrl+C or Cmd+C; keep each {word} as written, in any order.
+]]
+
+L["HANDOVER_TAKEN_OVER"] = "{old} 现已并入 {new}。您的所有设置均已迁移，{old} 已被禁用。"
+L["HANDOVER_DISABLED_AGAIN"] = "{old} 现已并入 {new}，因此已再次将其禁用。"
+L["HANDOVER_RELOAD"] = "现在重载界面以完成？"
+L["HANDOVER_RELOAD_NOW"] = "立即重载"
+L["HANDOVER_LATER"] = "稍后"
+L["HANDOVER_INSTALL"] = "{old} 现已并入 {new}。安装 {new} 以继续获得更新。"
+L["HANDOVER_COPY_HINT"] = "按 {keys} 复制链接。"
+L["HANDOVER_OKAY"] = "确定"
+
+--------------------------------------------------------------------------------
 -- Feature Names
 --------------------------------------------------------------------------------
 
@@ -72,6 +90,7 @@ L["MENU_PERSISTENT_DESCRIPTION"] = "死亡、变形或切换区域后，自动�
 L["MENU_FARM_DESCRIPTION"] = "在旅途中循环切换您的追踪技能。"
 L["MENU_FARM_PAUSED_REASON"] = "暂停原因：%s"
 L["MENU_TARGET_DESCRIPTION"] = "追踪您所选目标的同类生物。"
+L["MENU_TARGET_NOTE"] = "可能无法在所有副本中生效。"
 L["MENU_TOGGLE"] = "切换"
 L["MENU_CLICK_RIGHT"] = "右键"
 L["MENU_MORE_FEATURES"] = "更多功能"
@@ -98,8 +117,9 @@ L["BINDING_NOTHING_TO_CYCLE"] =
 --[[
     Each section's description sells the feature. Each control's description is
     its mouseover tooltip: a pro tip the label and section don't already say. The
-    mini-map menu reuses a control's label and description as its row's tooltip;
-    the menu's feature summaries are the MENU_*_DESCRIPTION strings above.
+    mini-map menu reuses a control's label, never its description, since menu
+    rows have no tooltip; the menu's feature summaries are the
+    MENU_*_DESCRIPTION strings above.
 ]]
 
 -- General
@@ -204,6 +224,8 @@ L["OPTIONS_FARM_ALLOW_BATTLEGROUNDS_DESCRIPTION"] =
 L["OPTIONS_FARM_ALLOW_COMBAT"] = "战斗中"
 L["OPTIONS_FARM_ALLOW_COMBAT_DESCRIPTION"] =
 	"每次切换都会占用一次公共冷却时间。开启后战斗中仍会继续轮换。"
+L["OPTIONS_FARM_ALLOW_STEALTH"] = "潜行时"
+L["OPTIONS_FARM_ALLOW_STEALTH_DESCRIPTION"] = "潜行是为了不被发现。开启后仍会继续轮换。"
 L["OPTIONS_FARM_ALLOW_STANDING_STILL"] = "站着不动时"
 L["OPTIONS_FARM_ALLOW_STANDING_STILL_DESCRIPTION"] =
 	"站着不动时，您通常在进食、喝水、采集或阅读。开启后仍会继续轮换；如果您坐着，施法会让您站起来。"
@@ -275,7 +297,8 @@ L["MATCH_MINE"] = "采矿"
     the placeholder.
 
     Don't add a raid marker or the add-on name: WoW Forever blocks raid markers
-    in chat, and the line reads as the player talking.
+    in numbered channels such as Local (/1), and the line reads as the player
+    talking.
 ]]
 
 L["MSG_FORMAT_LOCKED"] = "潜行者们！%s，坐标 %s, %s（%s）。"

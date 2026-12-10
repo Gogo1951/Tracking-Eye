@@ -11,7 +11,7 @@ local Kit = ns.OptionsKit
     Every feature, in the order the root panel's Features section and the
     mini-map menu draw them: the three blocks, then the More Features rows. Each
     names its setting (in ns.db.profile or ns.db.global), its menu name, its
-    Enable switch's caption and description (also the menu row's tooltip), and
+    Enable switch's caption and description, and
     `apply`, which turns it on or off; `gate`, when given, is true when this
     character can use it. Each has its own options panel, in this order. A More
     Features row with opensOptions (the panel's ns.OPTIONS_REGISTRY key) shows On
@@ -41,6 +41,9 @@ ns.FEATURES = {
 		caption = "OPTIONS_ENABLE_FARM",
 		desc = "OPTIONS_ENABLE_FARM_DESCRIPTION",
 		block = true,
+		gate = function()
+			return ns.KnowsFarmCycle()
+		end,
 		apply = function(value)
 			ns.db.profile.farmMode = value
 		end,
