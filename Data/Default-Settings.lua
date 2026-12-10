@@ -59,6 +59,8 @@ ns.DATABASE_DEFAULTS = {
 		farmPauseBattlegrounds = true,
 		-- On by default: each switch costs a global cooldown mid-fight.
 		farmPauseCombat = true,
+		-- On by default: Prowl and Shadowmeld are for staying unseen, not for casting.
+		farmPauseStealth = true,
 		-- On by default: standing still is when a player eats, drinks, gathers or reads.
 		farmPauseStandingStill = true,
 		-- On by default: a player sizing up a fight wants their global cooldown.

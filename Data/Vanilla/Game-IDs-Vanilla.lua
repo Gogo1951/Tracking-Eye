@@ -11,7 +11,7 @@ ns.SAMPLE_HERB_ITEM_ID = 2447 -- Peacebloom
 How We Got the Data
 
 Last Validated
-	2026-12-05, wago.tools, Classic Era 1.15.9.71313
+	2026-12-09, wago.tools, Classic Era 1.15.9.71313
 
 Notes
 	- SAMPLE_HERB_ITEM_ID is the herb whose name the Come & Get It Example line drafts (Options/Options-Come-and-Get-It.lua). Peacebloom is a herb node every gatherer meets first, and the item shares the node's name, so the client supplies the name in every locale.

@@ -20,6 +20,27 @@ L["KEY_BINDINGS_LOCATION"] =
 	"Откройте игровое меню, затем пункт %s, затем пункт %s и найдите раздел Tracking Eye."
 
 --------------------------------------------------------------------------------
+-- Come & Get It Handover
+--------------------------------------------------------------------------------
+
+--[[
+    Handover-Kit's popups. {old} is Come & Get It, {new} is Tracking Eye and
+    {keys} is Ctrl+C or Cmd+C; keep each {word} as written, in any order.
+]]
+
+L["HANDOVER_TAKEN_OVER"] =
+	"{old} теперь входит в {new}. Все ваши настройки перенесены, а {old} отключён."
+L["HANDOVER_DISABLED_AGAIN"] =
+	"{old} теперь входит в {new}, поэтому он снова отключён."
+L["HANDOVER_RELOAD"] = "Перезагрузить интерфейс сейчас, чтобы завершить?"
+L["HANDOVER_RELOAD_NOW"] = "Перезагрузить сейчас"
+L["HANDOVER_LATER"] = "Позже"
+L["HANDOVER_INSTALL"] =
+	"{old} теперь входит в {new}. Установите {new}, чтобы и дальше получать обновления."
+L["HANDOVER_COPY_HINT"] = "Нажмите {keys}, чтобы скопировать ссылку."
+L["HANDOVER_OKAY"] = "Хорошо"
+
+--------------------------------------------------------------------------------
 -- Feature Names
 --------------------------------------------------------------------------------
 
@@ -82,6 +103,7 @@ L["MENU_FARM_DESCRIPTION"] = "Переключает способности от
 L["MENU_FARM_PAUSED_REASON"] = "Причина паузы: %s"
 L["MENU_TARGET_DESCRIPTION"] =
 	"Отслеживает существ того же вида, что и ваша цель."
+L["MENU_TARGET_NOTE"] = "Может работать не во всех подземельях."
 L["MENU_TOGGLE"] = "Переключить"
 L["MENU_CLICK_RIGHT"] = "ПКМ"
 L["MENU_MORE_FEATURES"] = "Другие функции"
@@ -108,8 +130,9 @@ L["BINDING_NOTHING_TO_CYCLE"] =
 --[[
     Each section's description sells the feature. Each control's description is
     its mouseover tooltip: a pro tip the label and section don't already say. The
-    mini-map menu reuses a control's label and description as its row's tooltip;
-    the menu's feature summaries are the MENU_*_DESCRIPTION strings above.
+    mini-map menu reuses a control's label, never its description, since menu
+    rows have no tooltip; the menu's feature summaries are the
+    MENU_*_DESCRIPTION strings above.
 ]]
 
 -- General
@@ -225,6 +248,9 @@ L["OPTIONS_FARM_ALLOW_BATTLEGROUNDS_DESCRIPTION"] =
 L["OPTIONS_FARM_ALLOW_COMBAT"] = "В бою"
 L["OPTIONS_FARM_ALLOW_COMBAT_DESCRIPTION"] =
 	"Каждое переключение тратит глобальное время восстановления. Включите, чтобы чередование продолжалось и в бою."
+L["OPTIONS_FARM_ALLOW_STEALTH"] = "В незаметности"
+L["OPTIONS_FARM_ALLOW_STEALTH_DESCRIPTION"] =
+	"Незаметность нужна, чтобы оставаться незамеченным. Включите, чтобы чередование все равно продолжалось."
 L["OPTIONS_FARM_ALLOW_STANDING_STILL"] = "Когда стоите на месте"
 L["OPTIONS_FARM_ALLOW_STANDING_STILL_DESCRIPTION"] =
 	"На месте вы обычно едите, пьете, собираете или читаете. Включите, чтобы чередование все равно продолжалось; если вы сидите, заклинание поднимет вас."
@@ -303,7 +329,8 @@ L["MATCH_MINE"] = "Горное дело"
     the placeholder.
 
     Don't add a raid marker or the add-on name: WoW Forever blocks raid markers
-    in chat, and the line reads as the player talking.
+    in numbered channels such as Local (/1), and the line reads as the player
+    talking.
 ]]
 
 L["MSG_FORMAT_LOCKED"] = "Эй, разбойники! %s (%s, %s), %s."

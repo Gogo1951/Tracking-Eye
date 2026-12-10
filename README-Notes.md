@@ -40,3 +40,5 @@
 - **Back to the Persistent Tracking pick when the target is cleared** (a switch under Automatic Target Tracking). Answer: no. Why: the maintainer kept it as is in the 2026-12-05 UX Review.
 - **Come & Get It coordinates to one decimal** (always, or behind a switch). Answer: no; callouts keep whole-number coordinates. Why: the maintainer kept it as is in the 2026-12-05 UX Review.
 - **Cycle Speeds past 10 seconds** (up to 20, in the options or the menu). Answer: no; Cycle Speed stays 2 to 10 seconds. Why: the maintainer kept it as is in the 2026-12-05 UX Review.
+- **Farm Mode casting on a flight path** (a Safety Conditionals switch for it, from issue #37). Answer: no; Farm Mode always pauses on a flight path. Why: the maintainer doesn't want a tracking cast on a flight path (2026-12-09).
+- **A Tracking Now line in Persistent Tracking's menu block** (what the mini-map tracks right now, above the picks). Answer: no; only Farm Mode's flyout shows Tracking Now. Why: the maintainer kept it as is in the 2026-12-09 UX Review.

@@ -770,12 +770,16 @@ end
 local SENT_FORMS = {
 	PARTY = { chatType = "PARTY", hex = "AAAAFF", prefix = CHAT_PARTY_GET or "[Party] %s: " },
 	WHISPER = { chatType = "WHISPER", hex = "FF80FF", prefix = CHAT_WHISPER_GET or "%s whispers: " },
+	SAY = { chatType = "SAY", hex = "FFFFFF", prefix = CHAT_SAY_GET or "%s says: " },
+	YELL = { chatType = "YELL", hex = "FF4040", prefix = CHAT_YELL_GET or "%s yells: " },
+	GUILD = { chatType = "GUILD", hex = "40FF40", prefix = CHAT_GUILD_GET or "[Guild] %s: " },
+	CHANNEL = { chatType = "CHANNEL", hex = "FFC0C0", prefix = "[%d. %s] %s: " },
 }
 
-local function ChatColor(form)
-	local info = ChatTypeInfo and ChatTypeInfo[form.chatType]
+local function ChatColor(chatType, hex)
+	local info = ChatTypeInfo and ChatTypeInfo[chatType]
 	if not info then
-		return form.hex
+		return hex
 	end
 	return format("%02x%02x%02x", info.r * 255 + 0.5, info.g * 255 + 0.5, info.b * 255 + 0.5)
 end
@@ -806,13 +810,21 @@ function Kit.Markers(text)
 end
 
 --[[
-    A sent message as the person receiving it sees it: "[Party] [You]: …" or
-    "[You] whispers: …", in that channel's color as the player has set it.
-    formKey is "PARTY" (every group channel is drawn as party) or "WHISPER".
+    A sent message as the person receiving it sees it: "[Party] [You]: …",
+    "[You] whispers: …" and the rest, in that channel's color as the player has set it.
+    formKey is "PARTY" (every group channel is drawn as party), "WHISPER", "SAY",
+    "YELL", "GUILD" or "CHANNEL"; a numbered channel also passes its number and name.
 ]]
-function Kit.SentLine(formKey, message)
+function Kit.SentLine(formKey, message, channelIndex, channelName)
 	local form = SENT_FORMS[formKey]
-	return Kit.Tint(ChatColor(form), format(form.prefix, "[" .. Kit.You() .. "]") .. Kit.Markers(message))
+	local you = "[" .. Kit.You() .. "]"
+	if channelIndex then
+		return Kit.Tint(
+			ChatColor(form.chatType .. channelIndex, form.hex),
+			format(form.prefix, channelIndex, channelName, you) .. Kit.Markers(message)
+		)
+	end
+	return Kit.Tint(ChatColor(form.chatType, form.hex), format(form.prefix, you) .. Kit.Markers(message))
 end
 
 -- A print as the player's own window shows it: printLine is the add-on's print helper's finished string.

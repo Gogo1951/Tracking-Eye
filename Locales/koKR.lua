@@ -18,6 +18,27 @@ L["KEY_BINDINGS_LOCATION"] =
 	"게임 메뉴를 연 다음 %s, %s 순서로 이동해 Tracking Eye 항목을 찾으세요."
 
 --------------------------------------------------------------------------------
+-- Come & Get It Handover
+--------------------------------------------------------------------------------
+
+--[[
+    Handover-Kit's popups. {old} is Come & Get It, {new} is Tracking Eye and
+    {keys} is Ctrl+C or Cmd+C; keep each {word} as written, in any order.
+]]
+
+L["HANDOVER_TAKEN_OVER"] =
+	"{old} 애드온은 이제 {new}에 포함되었습니다. 모든 설정을 옮겨 왔으며, {old} 애드온은 비활성화되었습니다."
+L["HANDOVER_DISABLED_AGAIN"] =
+	"{old} 애드온은 이제 {new}에 포함되어 있으므로 다시 비활성화되었습니다."
+L["HANDOVER_RELOAD"] = "지금 다시 불러와서 마무리할까요?"
+L["HANDOVER_RELOAD_NOW"] = "지금 다시 불러오기"
+L["HANDOVER_LATER"] = "나중에"
+L["HANDOVER_INSTALL"] =
+	"{old} 애드온은 이제 {new}에 포함되었습니다. 계속 업데이트를 받으려면 {new} 애드온을 설치하세요."
+L["HANDOVER_COPY_HINT"] = "{keys} 키를 눌러 링크를 복사하세요."
+L["HANDOVER_OKAY"] = "확인"
+
+--------------------------------------------------------------------------------
 -- Feature Names
 --------------------------------------------------------------------------------
 
@@ -76,6 +97,7 @@ L["MENU_PERSISTENT_DESCRIPTION"] =
 L["MENU_FARM_DESCRIPTION"] = "이동하는 동안 추적 능력을 순환합니다."
 L["MENU_FARM_PAUSED_REASON"] = "일시 중지 이유: %s"
 L["MENU_TARGET_DESCRIPTION"] = "대상으로 지정한 생물과 같은 종류를 추적합니다."
+L["MENU_TARGET_NOTE"] = "일부 인스턴스 던전에서는 작동하지 않을 수 있습니다."
 L["MENU_TOGGLE"] = "전환"
 L["MENU_CLICK_RIGHT"] = "오른쪽 클릭"
 L["MENU_MORE_FEATURES"] = "추가 기능"
@@ -102,8 +124,9 @@ L["BINDING_NOTHING_TO_CYCLE"] =
 --[[
     Each section's description sells the feature. Each control's description is
     its mouseover tooltip: a pro tip the label and section don't already say. The
-    mini-map menu reuses a control's label and description as its row's tooltip;
-    the menu's feature summaries are the MENU_*_DESCRIPTION strings above.
+    mini-map menu reuses a control's label, never its description, since menu
+    rows have no tooltip; the menu's feature summaries are the
+    MENU_*_DESCRIPTION strings above.
 ]]
 
 -- General
@@ -215,6 +238,9 @@ L["OPTIONS_FARM_ALLOW_BATTLEGROUNDS_DESCRIPTION"] =
 L["OPTIONS_FARM_ALLOW_COMBAT"] = "전투 중"
 L["OPTIONS_FARM_ALLOW_COMBAT_DESCRIPTION"] =
 	"전환할 때마다 전역 재사용 대기시간이 듭니다. 전투 중에도 계속 전환하려면 켜세요."
+L["OPTIONS_FARM_ALLOW_STEALTH"] = "은신 중"
+L["OPTIONS_FARM_ALLOW_STEALTH_DESCRIPTION"] =
+	"은신은 들키지 않기 위한 것입니다. 그래도 계속 전환하려면 켜세요."
 L["OPTIONS_FARM_ALLOW_STANDING_STILL"] = "멈춰 서 있을 때"
 L["OPTIONS_FARM_ALLOW_STANDING_STILL_DESCRIPTION"] =
 	"멈춰 서 있을 때는 보통 먹고, 마시고, 채집하거나 글을 읽는 중입니다. 그래도 계속 전환하려면 켜세요. 앉아 있으면 시전할 때 일어서게 됩니다."
@@ -290,7 +316,8 @@ L["MATCH_MINE"] = "채광"
     the placeholder.
 
     Don't add a raid marker or the add-on name: WoW Forever blocks raid markers
-    in chat, and the line reads as the player talking.
+    in numbered channels such as Local (/1), and the line reads as the player
+    talking.
 ]]
 
 L["MSG_FORMAT_LOCKED"] = "도적 여러분! %s, 위치 %s, %s (%s)."

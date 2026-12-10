@@ -9,7 +9,7 @@ ns.RESTRICTED_MAP_IDS = {
 How We Got the Data
 
 Last Validated
-	2026-12-05, wago.tools, WoW Forever 1.60.1.71309
+	2026-12-09, wago.tools, WoW Forever 1.60.1.71346
 
 Notes
 	- RESTRICTED_MAP_IDS lists maps that count as an instance for Farm Mode even though IsInInstance says otherwise (ns.GetFarmZoneHold in Features/Utilities.lua): the Deeprun Tram, the enclosed tram between Stormwind and Ironforge.
@@ -23,7 +23,7 @@ Wowhead
 	None.
 
 wago.tools
-	https://wago.tools/db2/Map?build=1.60.1.71309
+	https://wago.tools/db2/Map?build=1.60.1.71346
 
 QuestieDB
 	None.

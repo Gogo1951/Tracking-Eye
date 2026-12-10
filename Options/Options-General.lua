@@ -80,21 +80,6 @@ local function AddKeyBindingRows(args, startOrder)
 	end
 end
 
---[[
-    The Features section: Kit.FeatureSwitches' pairs, each caption led by its
-    feature's icon. The kit's own captions carry no icon, so the switches are
-    built here from Kit.FeatureSwitch and laid out by Kit.Pairs.
-]]
-local function FeatureSwitches(order)
-	local toggles = {}
-	for _, feature in ipairs(ns.FEATURES) do
-		local toggle = Kit.FeatureSwitch(feature.setting)
-		toggle.name = "|T" .. feature.icon .. ":16|t " .. L[feature.name]
-		toggles[#toggles + 1] = toggle
-	end
-	return Kit.Pairs(order, nil, toggles)
-end
-
 --------------------------------------------------------------------------------
 -- General Options Panel
 --------------------------------------------------------------------------------
@@ -196,7 +181,7 @@ function ns.BuildGeneralOptions()
 		spaceFeatures0 = Spacer(20),
 		headerFeatures = Header(L["OPTIONS_FEATURES_HEADER"], 21),
 		spaceFeatures1 = Spacer(22),
-		features = FeatureSwitches(23),
+		features = Kit.FeatureSwitches(23),
 
 		-- Key Bindings: the rows fill 63 onward.
 		spaceKeyBinds0 = Spacer(60),

@@ -56,7 +56,7 @@ ns.FARM_CYCLE_DEFAULTS = {
 How We Got the Data
 
 Last Validated
-	2026-12-05, wago.tools, MoP Classic 5.5.4.71317
+	2026-12-09, wago.tools, MoP Classic 5.5.4.71317
 
 Notes
 	- TRACKING_SPELLS holds every tracking ability a player can learn on this client: the hunter's eight Track spells, the druid's Track Humanoids, Find Herbs and Find Minerals from the gathering professions, Find Fish from Fishing, and Track Pets for wild battle pets.

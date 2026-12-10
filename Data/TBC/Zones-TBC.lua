@@ -9,7 +9,7 @@ ns.RESTRICTED_MAP_IDS = {
 How We Got the Data
 
 Last Validated
-	2026-12-05, wago.tools, TBC Anniversary 2.5.6.71321
+	2026-12-09, wago.tools, TBC Anniversary 2.5.6.71321
 
 Notes
 	- RESTRICTED_MAP_IDS lists maps that count as an instance for Farm Mode even though IsInInstance says otherwise (ns.GetFarmZoneHold in Features/Utilities.lua): the Deeprun Tram, the enclosed tram between Stormwind and Ironforge.

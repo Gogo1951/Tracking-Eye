@@ -340,7 +340,8 @@ end
     the same as having cast: an entry that already matches ns.state.lastCastSpell
     is skipped rather than recast. It honors ns.CanFarmCast itself, so the manual
     binding obeys the same guards as the automatic cycle (combat while In Combat
-    is on, an open loot window, a loaded cursor). A one-entry cycle recasts that entry: pressing the
+    is off, stealth while While Stealthed is off, an open loot window, a loaded
+    cursor). A one-entry cycle recasts that entry: pressing the
     key must always do something visible.
 ]]
 function ns.AdvanceFarmCycle()

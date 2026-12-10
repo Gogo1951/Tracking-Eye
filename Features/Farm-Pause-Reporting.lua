@@ -13,18 +13,10 @@ local L = ns.L
     Our own mini-map menu holds it too, but is checked apart, by
     ns.IsOwnMenuShowing, and is never reported as a pause: opening the menu is how
     the player reads the Farm Mode Status, so the status says what Farm Mode is
-    doing apart from the menu. A tooltip drawn by one of the menu's own rows
-    counts as the menu, not as another tooltip.
+    doing apart from the menu.
 ]]
-local function IsOwnTooltipOwner(owner)
-	return owner ~= nil and ns.IsMenuFrame ~= nil and ns.IsMenuFrame(owner)
-end
-
 function ns.IsTooltipShowing()
-	if not GameTooltip or not GameTooltip:IsVisible() then
-		return false
-	end
-	return not IsOwnTooltipOwner(GameTooltip:GetOwner())
+	return GameTooltip ~= nil and GameTooltip:IsVisible() and true or false
 end
 
 function ns.IsOwnMenuShowing()
@@ -235,7 +227,7 @@ function ns.GetFarmPauseReason()
 	if ns.IsPlayerCasting() then
 		return "FARM_PAUSED_CASTING"
 	end
-	if IsStealthed() then
+	if profile.farmPauseStealth and IsStealthed() then
 		return "FARM_PAUSED_STEALTHED"
 	end
 	if ns.state.lootWindowOpen then
