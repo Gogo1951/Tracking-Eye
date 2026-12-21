@@ -80,14 +80,9 @@ Features/Minimap-Menu.lua
 Features/Minimap-Button.lua
 
 # Diagnostics
-Diagnostics/Diagnostics-Core.lua
+Diagnostics/Diagnostics-Kit.lua
 Diagnostics/Manifests.lua
-Diagnostics/Event-Log.lua
-Diagnostics/Code-Reports.lua
-Diagnostics/Settings-Reports.lua
-Diagnostics/Validate-Data.lua
-Diagnostics/Localization-Reports.lua
-Diagnostics/Report-Runner.lua
+Diagnostics/Message-Length-Come-and-Get-It.lua
 
 # Options
 Options/Options-Kit.lua
@@ -100,7 +95,6 @@ Options/Options-Come-and-Get-It.lua
 Options/Options-Free-Placement.lua
 Options/Options-Profiles.lua
 Options/Options-Feedback-Support.lua
-Diagnostics/Options-Diagnostics.lua
 Options/Options.lua
 
 # Feedback Welcome! (=

@@ -90,7 +90,6 @@ L["MENU_ON"] = "Attivo"
 L["MENU_OFF"] = "Disattivo"
 L["MENU_PERSISTENT_DESCRIPTION"] = "Ripristina il tuo tracciamento dopo che muori, cambi forma o cambi zona."
 L["MENU_FARM_DESCRIPTION"] = "Alterna le tue abilità di tracciamento mentre viaggi."
-L["MENU_FARM_PAUSED_REASON"] = "Motivo della pausa: %s"
 L["MENU_TARGET_DESCRIPTION"] = "Traccia la specie di qualsiasi creatura che bersagli."
 L["MENU_TARGET_NOTE"] = "Potrebbe non funzionare in tutte le istanze."
 L["MENU_TOGGLE"] = "Attiva/Disattiva"
@@ -135,7 +134,7 @@ L["OPTIONS_ENABLE_MINIMAP_DESCRIPTION"] = "Tutto continua a funzionare anche con
 L["OPTIONS_MINIMAP_NO_TRACKING"] =
 	"Questo personaggio non conosce ancora alcuna abilità di tracciamento, quindi il pulsante della minimappa resta nascosto. Comparirà non appena ne imparerai una."
 L["OPTIONS_ENABLE_MINIMAP_FREE_STATUS"] =
-	"%s è attiva, quindi la sua icona prende il posto del pulsante. Il suo interruttore è nella pagina %s."
+	"%s è attivo, quindi la sua icona prende il posto del pulsante. Il suo interruttore è nella pagina %s."
 L["OPTIONS_HOOK_BLIZZARD"] = "Usa il Pulsante di Tracciamento Predefinito"
 L["OPTIONS_HOOK_BLIZZARD_DESCRIPTION"] =
 	"Anche il pulsante di tracciamento predefinito apre il menu di Tracking Eye. Lascia l'opzione disattivata se un altro add-on usa già quel pulsante."

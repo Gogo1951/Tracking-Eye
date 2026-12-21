@@ -243,8 +243,8 @@ function ns.RunFarmLogic()
 
 	--[[
         The form-leave restore never runs while the player stands still, and the
-        cycle doesn't either unless Safety Conditionals' While Standing Still is on:
-        standing still is when a player eats, drinks, gathers, or reads, and a
+        cycle doesn't either unless Movement Conditionals' While Standing Still is
+        on: standing still is when a player eats, drinks, gathers, or reads, and a
         cast then stands them up or costs a global cooldown for nothing.
     ]]
 	local moving = ns.IsPlayerMoving()

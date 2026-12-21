@@ -158,36 +158,6 @@ local function PruneOtherClientCharacters()
 end
 
 --------------------------------------------------------------------------------
--- Migrations
---------------------------------------------------------------------------------
-
---[[
-    Come & Get It's settings moved from each character's profile to the
-    account. The first character to log in carries its saved values over, and
-    the old copies leave every profile in the same run.
-]]
-local COME_AND_GET_IT_KEYS = { "comeAndGetIt", "comeAndGetItOutput" } -- MIGRATION (remove after 2026-12-13)
-
--- MIGRATION (remove after 2026-12-13)
-local function MigrateComeAndGetItScope()
-	local profiles = ns.db.sv and ns.db.sv.profiles
-	if type(profiles) ~= "table" then
-		return
-	end
-	local current = profiles[ns.db.keys.profile]
-	for _, key in ipairs(COME_AND_GET_IT_KEYS) do
-		if type(current) == "table" and current[key] ~= nil and rawget(ns.db.global, key) == nil then
-			ns.db.global[key] = current[key]
-		end
-		for _, profile in pairs(profiles) do
-			if type(profile) == "table" then
-				profile[key] = nil -- MIGRATION (remove after 2026-12-13)
-			end
-		end
-	end
-end
-
---------------------------------------------------------------------------------
 -- Come & Get It Handover
 --------------------------------------------------------------------------------
 
@@ -251,7 +221,6 @@ eventFrame:SetScript("OnEvent", function(_, event, arg1, ...)
 		if ns.HandoverKit then
 			TakeOverComeAndGetIt()
 		end
-		MigrateComeAndGetItScope() -- MIGRATION (remove after 2026-12-13)
 
 		for _, message in ipairs({ "OnProfileChanged", "OnProfileCopied", "OnProfileReset" }) do
 			ns.db.RegisterCallback(ns, message, "ApplyProfile")

@@ -95,7 +95,6 @@ L["MENU_OFF"] = "꺼짐"
 L["MENU_PERSISTENT_DESCRIPTION"] =
 	"죽거나, 변신하거나, 지역을 이동해도 추적을 되돌려 놓습니다."
 L["MENU_FARM_DESCRIPTION"] = "이동하는 동안 추적 능력을 순환합니다."
-L["MENU_FARM_PAUSED_REASON"] = "일시 중지 이유: %s"
 L["MENU_TARGET_DESCRIPTION"] = "대상으로 지정한 생물과 같은 종류를 추적합니다."
 L["MENU_TARGET_NOTE"] = "일부 인스턴스 던전에서는 작동하지 않을 수 있습니다."
 L["MENU_TOGGLE"] = "전환"
@@ -228,7 +227,7 @@ L["OPTIONS_FARM_ALLOW_WINDOWS_DESCRIPTION"] =
 	"세계 지도나 다른 창을 열어 둔 채로 계속 전환하려면 켜세요. 예를 들어 보조 모니터에 띄워 둘 때 유용합니다."
 L["OPTIONS_FARM_ALLOW_RESTING"] = "마을 및 여관에서"
 L["OPTIONS_FARM_ALLOW_RESTING_DESCRIPTION"] =
-	"도시와 여관에는 채집할 것이 없습니다. 그래도 계속 전환하려면 켜세요."
+	"마을과 여관에는 채집할 것이 없습니다. 그래도 계속 전환하려면 켜세요."
 L["OPTIONS_FARM_ALLOW_DUNGEONS"] = "던전 및 공격대에서"
 L["OPTIONS_FARM_ALLOW_DUNGEONS_DESCRIPTION"] =
 	"던전과 공격대 안에서도 계속 전환하려면 켜세요. 예를 들어 검은바위 나락에서 채광할 때 유용합니다. 깊은굴 지하철도 여기에 포함됩니다."
@@ -255,7 +254,7 @@ L["OPTIONS_FARM_MOVEMENT_CONDITIONS_DESCRIPTION"] =
 	"탈것을 타든, 걸어서든, 직업 고유의 이동 형태로든 원하는 방식으로 파밍하세요. 체크한 상태라면 언제든 파밍 모드가 순환합니다."
 L["OPTIONS_FARM_SAFETY_CONDITIONS"] = "안전 조건"
 L["OPTIONS_FARM_SAFETY_CONDITIONS_DESCRIPTION"] =
-	"파밍 모드는 다음 각 상황에서 스스로 일시 정지합니다. 켜 두면 그 상황에서도 계속 순환합니다."
+	"파밍 모드는 다음 각 상황에서 스스로 일시 중지됩니다. 켜 두면 그 상황에서도 계속 순환합니다."
 L["OPTIONS_FARM_MOUNTED"] = "탈것 탑승"
 L["OPTIONS_FARM_MOUNTED_DESCRIPTION"] = "채집물 앞에서 내리면 채집하는 동안 순환이 기다립니다."
 L["OPTIONS_FARM_NOT_MOUNTED"] = "탈것 미탑승"

@@ -56,10 +56,10 @@ L["FARM_PAUSED_DEAD"] = "Dead."
 L["FARM_PAUSED_TAXI"] = "On a flight path."
 L["FARM_PAUSED_INSTANCE"] = "Inside an instance."
 L["FARM_PAUSED_RESTING"] = "In a town or inn."
-L["FARM_PAUSED_NO_ABILITIES"] = "No Farm Mode Abilities are ticked."
-L["FARM_PAUSED_NOT_LEARNED"] = "You don't know any of your ticked Farm Mode Abilities."
+L["FARM_PAUSED_NO_ABILITIES"] = "No Farm Mode Abilities are checked."
+L["FARM_PAUSED_NOT_LEARNED"] = "You don't know any of your checked Farm Mode Abilities."
 L["FARM_PAUSED_CAT_FORM_NAMED"] = "%s tracking only cycles in %s."
-L["FARM_PAUSED_NO_STATES"] = "No Movement Conditionals are ticked."
+L["FARM_PAUSED_NO_STATES"] = "No Movement Conditionals are checked."
 L["FARM_PAUSED_NOT_MOUNTED"] = "Not mounted."
 L["FARM_PAUSED_NOT_TRAVEL"] = "Not in a travel form."
 L["FARM_PAUSED_NOT_ASPECT_NAMED"] = "Not using %s."
@@ -88,7 +88,6 @@ L["MENU_ON"] = "On"
 L["MENU_OFF"] = "Off"
 L["MENU_PERSISTENT_DESCRIPTION"] = "Brings your tracking back after you die, shapeshift, or zone."
 L["MENU_FARM_DESCRIPTION"] = "Cycles your tracking abilities as you travel."
-L["MENU_FARM_PAUSED_REASON"] = "Paused Reason: %s"
 L["MENU_TARGET_DESCRIPTION"] = "Tracks whatever kind of creature you target."
 L["MENU_TARGET_NOTE"] = "May not work in all instances."
 L["MENU_TOGGLE"] = "Toggle"
@@ -108,7 +107,7 @@ L["BINDING_CYCLE_FARM_ABILITY"] = "Cycle Farm Mode Ability"
 L["BINDING_TOGGLE_FARM_MODE"] = "Toggle Farm Mode"
 L["BINDING_TOGGLE_TARGET_TRACKING"] = "Toggle Automatic Target Tracking"
 L["BINDING_NOTHING_TO_CYCLE"] =
-	"No Farm Mode Abilities are ticked. Tick some under Options > AddOns > Tracking Eye > Farm Mode > Abilities."
+	"No Farm Mode Abilities are checked. Check some under Options > AddOns > Tracking Eye > Farm Mode > Abilities."
 
 --------------------------------------------------------------------------------
 -- Options Interface
@@ -237,7 +236,7 @@ L["OPTIONS_FARM_ALLOW_TOOLTIP_DESCRIPTION"] =
 	"Holds the cycle while you hover over things, so a cast never fires mid-read. Turn on to keep cycling."
 L["OPTIONS_FARM_MOVEMENT_CONDITIONS"] = "Movement Conditionals"
 L["OPTIONS_FARM_MOVEMENT_CONDITIONS_DESCRIPTION"] =
-	"Farm your way, whether mounted, on foot, or in your class's travel form. Farm Mode cycles in any state you tick."
+	"Farm your way, whether mounted, on foot, or in your class's travel form. Farm Mode cycles in any state you check."
 L["OPTIONS_FARM_SAFETY_CONDITIONS"] = "Safety Conditionals"
 L["OPTIONS_FARM_SAFETY_CONDITIONS_DESCRIPTION"] =
 	"Farm Mode pauses itself at each of these. Turn one on to keep cycling there."
@@ -258,13 +257,13 @@ L["OPTIONS_CYCLE_SPEED_DESCRIPTION"] =
 L["OPTIONS_FARM_ABILITIES"] = "Farm Mode Abilities"
 L["TAB_FARM_ABILITIES"] = "Abilities"
 L["OPTIONS_FARM_ABILITIES_DESCRIPTION"] =
-	"Tick what you want to find. Farm Mode cycles every ticked ability this character knows and skips the rest."
+	"Check what you want to find. Farm Mode cycles every checked ability this character knows and skips the rest."
 L["OPTIONS_FEATURE_OFF_STATUS"] = "%s is off, so these settings aren't being used. Its switch is on the %s page."
 L["OPTIONS_FARM_GROUP_GENERAL"] = "Professions & Racial Abilities"
 L["OPTIONS_FARM_CAT_FORM_NOTE_NAMED"] = "Only cycles in %s, which counts as Not Mounted."
 L["OPTIONS_FARM_PERSISTENT"] = "Include Persistent Tracking Ability"
 L["OPTIONS_FARM_PERSISTENT_DESCRIPTION"] =
-	"Never comes up twice, even if it's also ticked below. Automatic Target Tracking swaps your target's kind in for it."
+	"Never comes up twice, even if it's also checked below. Automatic Target Tracking swaps your target's kind in for it."
 
 --------------------------------------------------------------------------------
 -- Come & Get It

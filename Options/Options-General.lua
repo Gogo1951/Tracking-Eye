@@ -90,9 +90,10 @@ end
     line), Key Bindings and /Commands. Each Features switch is the same toggle
     that heads its feature's own panel (Kit.FeatureSwitch).
 
-    Use the Default Tracking Button sits with Mini-map Button: it decides which
-    mini-map button opens the menu, and shows only where the client has a
-    Blizzard tracking button to take over.
+    Use the Default Tracking Button is Enable Mini-map Button's sub-option: it
+    decides which mini-map button opens the menu, and shows only where the
+    client has a Blizzard tracking button to take over. It works on its own, so
+    it never grays with Enable Mini-map Button.
 
     Order values are grouped in spaced blocks so sections can be reordered or
     extended without renumbering their neighbors.
@@ -158,13 +159,10 @@ function ns.BuildGeneralOptions()
 				L["PLACEMENT_MODE"]
 			)
 		end, 13.5),
-		hookBlizzardTracking = {
+		hookBlizzardTracking = Kit.SubToggleRow(14, NoBlizzardTrackingButton, {
 			type = "toggle",
 			name = L["OPTIONS_HOOK_BLIZZARD"],
 			desc = L["OPTIONS_HOOK_BLIZZARD_DESCRIPTION"],
-			order = 14,
-			width = "full",
-			hidden = NoBlizzardTrackingButton,
 			get = function()
 				return ns.db and ns.db.global.hookBlizzardTracking
 			end,
@@ -175,7 +173,7 @@ function ns.BuildGeneralOptions()
 				end
 				ns.RefreshSettings()
 			end,
-		},
+		}),
 
 		-- Features: every feature's switch, two to a line, its icon then its name alone.
 		spaceFeatures0 = Spacer(20),

@@ -92,7 +92,6 @@ L["MENU_OFF"] = "Désactivé"
 L["MENU_PERSISTENT_DESCRIPTION"] =
 	"Rétablit votre pistage après une mort, un changement de forme ou un changement de zone."
 L["MENU_FARM_DESCRIPTION"] = "Alterne vos capacités de pistage pendant vos déplacements."
-L["MENU_FARM_PAUSED_REASON"] = "Raison de la pause : %s"
 L["MENU_TARGET_DESCRIPTION"] = "Piste l'espèce de toute créature que vous ciblez."
 L["MENU_TARGET_NOTE"] = "Peut ne pas fonctionner dans toutes les instances."
 L["MENU_TOGGLE"] = "Basculer"

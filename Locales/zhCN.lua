@@ -88,7 +88,6 @@ L["MENU_ON"] = "开启"
 L["MENU_OFF"] = "关闭"
 L["MENU_PERSISTENT_DESCRIPTION"] = "死亡、变形或切换区域后，自动恢复您的追踪。"
 L["MENU_FARM_DESCRIPTION"] = "在旅途中循环切换您的追踪技能。"
-L["MENU_FARM_PAUSED_REASON"] = "暂停原因：%s"
 L["MENU_TARGET_DESCRIPTION"] = "追踪您所选目标的同类生物。"
 L["MENU_TARGET_NOTE"] = "可能无法在所有副本中生效。"
 L["MENU_TOGGLE"] = "切换"
@@ -214,7 +213,7 @@ L["OPTIONS_FARM_ALLOW_WINDOWS_DESCRIPTION"] =
 	"开启后，打开世界地图或其他窗口时仍会继续轮换，例如放在第二台显示器上时。"
 L["OPTIONS_FARM_ALLOW_RESTING"] = "在城镇和旅店中"
 L["OPTIONS_FARM_ALLOW_RESTING_DESCRIPTION"] =
-	"城市和旅店里没有可采集的东西。开启后仍会在那里继续轮换。"
+	"城镇和旅店里没有可采集的东西。开启后仍会在那里继续轮换。"
 L["OPTIONS_FARM_ALLOW_DUNGEONS"] = "在地下城和团队副本中"
 L["OPTIONS_FARM_ALLOW_DUNGEONS_DESCRIPTION"] =
 	"开启后在地下城和团队副本中仍会继续轮换，例如在黑石深渊采矿时。矿道地铁也算在内。"

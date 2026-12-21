@@ -441,18 +441,22 @@ function FLYOUTS.farm()
 	return entries
 end
 
--- Cycle Speed's choices, off Farm Mode's flyout: the options dropdown's range, 2 to 10 seconds in half-second steps.
+--[[
+    Cycle Speed's choices, off Farm Mode's flyout: the options dropdown's range
+    in half-second steps, but from 10 seconds down to 2, each on the right, as
+    every list of values in a menu sits. The check keeps its room on the left.
+]]
 function FLYOUTS.speed()
 	local profile = ns.db.profile
 	local entries = {}
 	if not profile.farmMode then
 		return entries
 	end
-	for halfSeconds = ns.FARM_INTERVAL_MIN * 2, ns.FARM_INTERVAL_MAX * 2 do
+	for halfSeconds = ns.FARM_INTERVAL_MAX * 2, ns.FARM_INTERVAL_MIN * 2, -1 do
 		local seconds = halfSeconds * ns.FARM_INTERVAL_STEP
 		entries[#entries + 1] = {
 			kind = "choice",
-			left = L["MENU_CYCLE_EVERY"]:format(ns.FormatFarmInterval(seconds)),
+			right = L["MENU_CYCLE_EVERY"]:format(ns.FormatFarmInterval(seconds)),
 			selected = profile.farmInterval == seconds,
 			onClick = function()
 				ns.SetFarmInterval(seconds)
@@ -493,19 +497,17 @@ local function BuildMainEntries()
 	})
 
 	--[[
-		Farm Mode: Active in green, Paused or Off in gray. While paused, a labelled
-		gray note under the description says why. Only for a character with two or
-		more tracking abilities, since with one there is nothing to cycle; hiding
-		it never changes the setting, and the options page always shows it.
+		Farm Mode: Active in green, Paused or Off in gray. Why it's paused shows
+		only at the top of its flyout, under Farm Mode Status. Only for a character
+		with two or more tracking abilities, since with one there is nothing to
+		cycle; hiding it never changes the setting, and the options page always
+		shows it.
 	]]
 	if ns.KnowsFarmCycle() then
 		state, stateColor = Kit.OnOff(false)
-		local farmNote
 		if profile.farmMode then
-			local reason, reasonState = ns.GetFarmPauseReason()
-			if reason then
+			if ns.GetFarmPauseReason() then
 				state, stateColor = L["FARM_STATUS_PAUSED"], "MUTED"
-				farmNote = L["MENU_FARM_PAUSED_REASON"]:format(ns.FormatFarmPauseReason(reason, reasonState))
 			else
 				state, stateColor = L["FARM_STATUS_ACTIVE"], "ON"
 			end
@@ -516,7 +518,6 @@ local function BuildMainEntries()
 			state = state,
 			stateColor = stateColor,
 			description = L["MENU_FARM_DESCRIPTION"],
-			note = farmNote,
 			toggle = {
 				name = L["OPTIONS_ENABLE_FARM"],
 				desc = L["OPTIONS_ENABLE_FARM_DESCRIPTION"],

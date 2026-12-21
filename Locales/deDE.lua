@@ -91,7 +91,6 @@ L["MENU_OFF"] = "Aus"
 L["MENU_PERSISTENT_DESCRIPTION"] =
 	"Bringt Eure Aufspürung nach dem Tod, einem Gestaltwechsel oder einem Zonenwechsel zurück."
 L["MENU_FARM_DESCRIPTION"] = "Wechselt unterwegs zwischen Euren Aufspürungsfähigkeiten."
-L["MENU_FARM_PAUSED_REASON"] = "Pausegrund: %s"
 L["MENU_TARGET_DESCRIPTION"] = "Spürt die Art jeder Kreatur auf, die Ihr anvisiert."
 L["MENU_TARGET_NOTE"] = "Funktioniert möglicherweise nicht in allen Instanzen."
 L["MENU_TOGGLE"] = "Umschalten"
@@ -137,7 +136,7 @@ L["OPTIONS_ENABLE_MINIMAP_DESCRIPTION"] = "Auch mit ausgeblendetem Button läuft
 L["OPTIONS_MINIMAP_NO_TRACKING"] =
 	"Dieser Charakter kennt noch keine Aufspürungsfähigkeit, deshalb bleibt der Minikarten-Button verborgen. Er erscheint, sobald Ihr eine erlernt."
 L["OPTIONS_ENABLE_MINIMAP_FREE_STATUS"] =
-	"%s ist an, daher nimmt sein Symbol den Platz des Buttons ein. Der Schalter befindet sich auf der Seite %s."
+	"%s ist an, daher nimmt ihr Symbol den Platz des Buttons ein. Der Schalter befindet sich auf der Seite %s."
 L["OPTIONS_HOOK_BLIZZARD"] = "Standard-Aufspürungsbutton verwenden"
 L["OPTIONS_HOOK_BLIZZARD_DESCRIPTION"] =
 	"Der Standard-Aufspürungsbutton öffnet ebenfalls das Tracking Eye-Menü. Lasst die Option aus, wenn ein anderes Add-on diesen Button bereits nutzt."

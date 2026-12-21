@@ -1,7 +1,45 @@
-local _, ns = ...
+local ADDON_NAME, ns = ...
 
 local L = ns.L
 local GetClientHeader = ns.GetDiagnosticClientHeader
+
+--[[
+    Everything Diagnostics-Kit (Diagnostics/Diagnostics-Kit.lua) can't know
+    about Tracking Eye: the Event Log's filters, the API, name-lookup and data
+    manifests, and the Settings tab's own reports. Come & Get It's Message
+    Length report is in Message-Length-Come-and-Get-It.lua.
+]]
+
+--------------------------------------------------------------------------------
+-- Event Log
+--------------------------------------------------------------------------------
+
+ns.DIAGNOSTIC_EVENT_EXAMPLES =
+	"Best for 'Farm Mode doesn't cycle', 'my tracking didn't come back' or 'Come & Get It did nothing' reports."
+
+--[[
+    The two firehoses Tracking Eye registers, each classified per firing by the
+    id it carries, through the same check its handler makes, so the filter can't
+    drift from the feature. UI_ERROR_MESSAGE fires on every red error, and the
+    ones Come & Get It acts on (ns.MatchError) are its signal.
+    GET_ITEM_INFO_RECEIVED fires for every item the client loads, and the Come &
+    Get It panel's sample herb, which ns.OnItemInfoReceived compares, is its
+    signal.
+]]
+ns.DIAGNOSTIC_MESSAGE_EVENTS = {
+	UI_ERROR_MESSAGE = {
+		id = 1,
+		correlates = function(messageID, text)
+			return ns.MatchError(messageID, ns.IsDiagnosticPlain(text) and text or nil) ~= nil
+		end,
+	},
+	GET_ITEM_INFO_RECEIVED = {
+		id = 1,
+		correlates = function(itemID)
+			return itemID == ns.SAMPLE_HERB_ITEM_ID
+		end,
+	},
+}
 
 --------------------------------------------------------------------------------
 -- API Endpoints
@@ -15,13 +53,11 @@ local GetClientHeader = ns.GetDiagnosticClientHeader
     Every modern/legacy pair the add-on still picks between is listed as both
     halves: the tracking reads README-Notes keeps (GetTrackingTexture,
     CancelTrackingBuff and Blizzard's tracking icon, or the C_Minimap tracking
-    list), the tooltip-text read (C_TooltipInfo, or the hidden scan tooltip),
-    the mini-map zoom buttons, and the Set Key routes. A FAIL on one half is the
-    report working rather than a defect: the pair is what tells a bug report
-    which branch that client actually took. Never drop the half that fails on
-    the client in front of you -- that is the half carrying the answer.
-    Validate Data appends a row per reader it calls, and its spell-name and
-    spell-known reads.
+    list), the mini-map zoom buttons, and the Set Key routes. A FAIL on one half
+    is the report working rather than a defect: the pair is what tells a bug
+    report which branch that client actually took. Never drop the half that fails
+    on the client in front of you -- that is the half carrying the answer. The
+    kit adds rows for its own reads and Validate Data's, so neither is here.
 ]]
 ns.DIAGNOSTIC_API_CHECKS = {
 	-- { label, testFunction }
@@ -90,47 +126,6 @@ ns.DIAGNOSTIC_API_CHECKS = {
 		"C_Spell.GetSpellCooldown",
 		function()
 			return type(C_Spell) == "table" and type(C_Spell.GetSpellCooldown) == "function"
-		end,
-	},
-	-- Validate Data's own reads, then the tooltip-text pair ns.GetTooltipLines needs, or the hidden scan tooltip where either is missing.
-	{
-		"C_Spell.IsSpellDataCached",
-		function()
-			return type(C_Spell) == "table" and type(C_Spell.IsSpellDataCached) == "function"
-		end,
-	},
-	{
-		"C_Spell.RequestLoadSpellData",
-		function()
-			return type(C_Spell) == "table" and type(C_Spell.RequestLoadSpellData) == "function"
-		end,
-	},
-	{
-		"C_Spell.GetSpellDescription",
-		function()
-			return type(C_Spell) == "table" and type(C_Spell.GetSpellDescription) == "function"
-		end,
-	},
-	{
-		"C_TooltipInfo.GetSpellByID",
-		function()
-			return type(C_TooltipInfo) == "table" and type(C_TooltipInfo.GetSpellByID) == "function"
-		end,
-	},
-	{
-		"C_TooltipInfo.GetItemByID",
-		function()
-			return type(C_TooltipInfo) == "table" and type(C_TooltipInfo.GetItemByID) == "function"
-		end,
-	},
-	-- Probed through the GameTooltip methods the scan tooltip inherits, so the check creates nothing.
-	{
-		"Hidden scan tooltip (legacy)",
-		function()
-			return type(CreateFrame) == "function"
-				and type(GameTooltip) == "table"
-				and type(GameTooltip.SetHyperlink) == "function"
-				and type(GameTooltip.NumLines) == "function"
 		end,
 	},
 	{
@@ -326,18 +321,6 @@ ns.DIAGNOSTIC_API_CHECKS = {
 			return type(C_Timer) == "table" and type(C_Timer.NewTicker) == "function"
 		end,
 	},
-	{
-		"C_AddOns.GetAddOnInfo",
-		function()
-			return type(C_AddOns) == "table" and type(C_AddOns.GetAddOnInfo) == "function"
-		end,
-	},
-	{
-		"C_AddOns.GetNumAddOns",
-		function()
-			return type(C_AddOns) == "table" and type(C_AddOns.GetNumAddOns) == "function"
-		end,
-	},
 	-- Handover-Kit: taking Come & Get It over.
 	{
 		"C_AddOns.IsAddOnLoaded",
@@ -495,9 +478,8 @@ ns.DIAGNOSTIC_API_CHECKS = {
 	--[[
 	    The mini-map menu's reads (Features/Minimap-Menu.lua and Menu-Kit.lua):
 	    the cursor position that keeps it open while hovered, the Escape list it
-	    joins, the Shift key the launchers' clicks read, and the spell tooltip an
-	    ability row shows. Without the cursor read the menu closes the moment it
-	    opens.
+	    joins, and the Shift key the launchers' clicks read. Without the cursor
+	    read the menu closes the moment it opens.
 	]]
 	{
 		"GetCursorPosition",
@@ -518,12 +500,6 @@ ns.DIAGNOSTIC_API_CHECKS = {
 		end,
 	},
 	{
-		"GameTooltip.SetSpellByID",
-		function()
-			return type(GameTooltip) == "table" and type(GameTooltip.SetSpellByID) == "function"
-		end,
-	},
-	{
 		"GetTrackingTexture (legacy)",
 		function()
 			return type(GetTrackingTexture) == "function"
@@ -539,12 +515,6 @@ ns.DIAGNOSTIC_API_CHECKS = {
 		"Settings.OpenToCategory",
 		function()
 			return type(Settings) == "table" and type(Settings.OpenToCategory) == "function"
-		end,
-	},
-	{
-		"C_EventUtils.IsEventValid",
-		function()
-			return type(C_EventUtils) == "table" and type(C_EventUtils.IsEventValid) == "function"
 		end,
 	},
 	{
@@ -642,58 +612,27 @@ ns.DIAGNOSTIC_API_CHECKS = {
 			return type(C_Item) == "table" and type(C_Item.RequestLoadItemDataByID) == "function"
 		end,
 	},
-	-- Validate Data's item reads for the Game-IDs file; one a client lacks leaves its columns blank.
+	-- The Example's channel tag, and the /1 channel Come & Get It Context names.
 	{
-		"C_Item.DoesItemExistByID",
+		"GetChannelName",
 		function()
-			return type(C_Item) == "table" and type(C_Item.DoesItemExistByID) == "function"
+			return type(GetChannelName) == "function"
 		end,
 	},
 	{
-		"C_Item.GetItemInfo",
+		"ChatTypeInfo (guarded)",
 		function()
-			return type(C_Item) == "table" and type(C_Item.GetItemInfo) == "function"
+			return type(ChatTypeInfo) == "table"
 		end,
 	},
+	-- Every class name the options, the menu and the pause reasons show (ns.GetClassNameText).
 	{
-		"C_Item.GetItemSpell",
+		"LOCALIZED_CLASS_NAMES_MALE (guarded)",
 		function()
-			return type(C_Item) == "table" and type(C_Item.GetItemSpell) == "function"
-		end,
-	},
-	{
-		"C_Item.GetDetailedItemLevelInfo",
-		function()
-			return type(C_Item) == "table" and type(C_Item.GetDetailedItemLevelInfo) == "function"
-		end,
-	},
-	{
-		"C_Item.GetItemClassInfo",
-		function()
-			return type(C_Item) == "table" and type(C_Item.GetItemClassInfo) == "function"
-		end,
-	},
-	{
-		"C_Item.GetItemStats",
-		function()
-			return type(C_Item) == "table" and type(C_Item.GetItemStats) == "function"
-		end,
-	},
-	{
-		"GetItemStats (legacy)",
-		function()
-			return type(_G.GetItemStats) == "function"
+			return type(LOCALIZED_CLASS_NAMES_MALE) == "table"
 		end,
 	},
 }
-
---[[
-    Validate Data's item stat column reads through ns.GetItemStats, and nothing
-    else in Tracking Eye reads stats, so the accessor lives here. WoW Forever
-    ships C_Item.GetItemStats; Classic Era and TBC Anniversary have only the
-    legacy global, which returns the same table. Resolved once at load.
-]]
-ns.GetItemStats = C_Item.GetItemStats or _G.GetItemStats
 
 --------------------------------------------------------------------------------
 -- Context Probes
@@ -706,10 +645,6 @@ ns.GetItemStats = C_Item.GetItemStats or _G.GetItemStats
     than a copy of their logic. Every read that can go secret on WoW Forever
     goes through the feature's own C_Secrets-guarded accessor, never raw.
 ]]
-
--- The add-on's own example reports, appended to the shared Event Log intro.
-ns.DiagnosticsStrings.EVENT_LOG_EXAMPLES =
-	"Best for 'Farm Mode doesn't cycle', 'my tracking didn't come back' or 'Come & Get It did nothing' reports."
 
 local function OnOff(value)
 	return value and "on" or "off"
@@ -734,9 +669,11 @@ end
 -- Every check ns.CanCast makes, each with its live value, so a refused automatic cast names its cause.
 local function AddCanCastLine(lines, indent)
 	lines[#lines + 1] = string.format(
-		indent .. "CanCast: %s // deadOrGhost=%s stealthed=%s casting=%s combat=%s lootWindowOpen=%s cursor=%s",
+		indent
+			.. "CanCast: %s // deadOrGhost=%s onTaxi=%s stealthed=%s casting=%s combat=%s lootWindowOpen=%s cursor=%s",
 		tostring(ns.CanCast()),
 		tostring(UnitIsDeadOrGhost("player")),
+		tostring(UnitOnTaxi("player")),
 		tostring(IsStealthed()),
 		tostring(ns.IsPlayerCasting()),
 		tostring(UnitAffectingCombat("player")),
@@ -765,21 +702,20 @@ end
 -- Player & Spell Context
 --------------------------------------------------------------------------------
 
--- Every tracking spell the add-on gates on with IsPlayerSpell.
-ns.DIAGNOSTIC_SPELLS = ns.TRACKING_IDS
-
 --[[
     Most "nothing shows up" reports are "the player doesn't know the spell" or
     "the API returned nil." This prints the character and profile, every
     tracking spell this client's data holds with whether it's known (a
     character that knows none gets no mini-map button or free-placement icon at
-    all), and every surface the add-on reads to learn what's tracked: Blizzard's
+    all), the forms and movement buffs Farm Mode watches for (the menu hides a
+    movement switch whose spell isn't known), and every surface the add-on reads
+    to learn what's tracked: Blizzard's
     tracking icon, the legacy mirror, and the C_Minimap list, beside the
     add-on's own bookkeeping. On Classic Era 1.15.x the mirror can lag the real
     tracking state by minutes; a mismatch against lastCastSpell is how that
     shows up. Read-only.
 ]]
-function ns:BuildPlayerContextReport()
+local function BuildPlayerContext()
 	local lines = { GetClientHeader(), "" }
 	local _, class = UnitClass("player")
 	lines[#lines + 1] = string.format("Player: %s level %d", tostring(class), UnitLevel("player") or 0)
@@ -788,9 +724,18 @@ function ns:BuildPlayerContextReport()
 	lines[#lines + 1] = ""
 
 	lines[#lines + 1] = "Tracking spells:"
-	for _, spellId in ipairs(ns.DIAGNOSTIC_SPELLS or {}) do
+	for _, spellId in ipairs(ns.TRACKING_IDS) do
 		local suffix = ns.CAT_FORM_ONLY[spellId] and " (Cat Form only)" or ""
 		lines[#lines + 1] = "  " .. SpellLabel(spellId) .. suffix
+	end
+	lines[#lines + 1] = "Forms and movement buffs:"
+	for _, row in ipairs(ns.TRACKING_SPELLS) do
+		if not ns.TRACKING_SET[row[1]] then
+			lines[#lines + 1] = "  " .. SpellLabel(row[1])
+		end
+	end
+	for _, row in ipairs(ns.MOVEMENT_BUFF_SPELLS) do
+		lines[#lines + 1] = "  " .. SpellLabel(row[1])
 	end
 	lines[#lines + 1] = ""
 
@@ -855,7 +800,7 @@ end
     make before casting, in their order, then Target Tracking's gates on the
     current target. Read-only.
 ]]
-function ns:BuildPersistentContextReport()
+local function BuildPersistentContext()
 	local lines = { GetClientHeader(), "" }
 	local db = (ns.db and ns.db.profile) or {}
 	local isCat, isFarming, movementState = ns.GetPlayerStates()
@@ -946,10 +891,17 @@ function ns:BuildPersistentContextReport()
 
 	-- Target Tracking: what ns.OnPlayerTargetChanged reads, in its order.
 	lines[#lines + 1] = string.format(
-		"targetTracking: %s // out in the world: %s // in combat: %s",
+		"targetTracking: %s // out in the world: %s (onTaxi=%s resting=%s) // in combat: %s",
 		OnOff(db.targetTracking),
 		tostring(ns.IsOutInTheWorld()),
+		tostring(UnitOnTaxi("player")),
+		tostring(IsResting()),
 		tostring(UnitAffectingCombat("player"))
+	)
+	lines[#lines + 1] = string.format(
+		"held by a farm run without the Persistent Tracking Ability: %s (farmIncludePersistent=%s)",
+		tostring(isFarming and not db.farmIncludePersistent),
+		OnOff(db.farmIncludePersistent)
 	)
 	-- The menu shows Target Tracking's block only to a character that knows a hunt ability.
 	lines[#lines + 1] = string.format(
@@ -965,8 +917,11 @@ function ns:BuildPersistentContextReport()
 		targetType = string.format("%s (ID %s)", tostring(creatureTypeName), tostring(creatureTypeId))
 	end
 	lines[#lines + 1] = string.format(
-		"target: attackable=%s player=%s // creature type: %s // resolves to: %s",
+		"target: attackable=%s (exists=%s canAttack=%s dead=%s) player=%s // creature type: %s // resolves to: %s",
 		tostring(ns.HasAttackableTarget()),
+		tostring(UnitExists("target")),
+		tostring(UnitCanAttack("player", "target")),
+		tostring(UnitIsDead("target")),
 		tostring(UnitIsPlayer("target")),
 		targetType,
 		SpellLabel(ns.GetCreatureTypeSpell(creatureTypeId))
@@ -988,14 +943,21 @@ end
 -- Farm Mode Context
 --------------------------------------------------------------------------------
 
--- The UIPanelWindows on screen right now, by frame name: the windows ns.IsBlockingWindowOpen holds for.
-local function OpenPanelWindows()
-	local open = {}
-	for name in pairs(UIPanelWindows or {}) do
+-- Every window on screen that ns.IsBlockingWindowOpen holds for, by frame name: the UIPanelWindows, then the frames it names itself.
+local function OpenBlockingWindows()
+	local open, seen = {}, {}
+	local function Consider(name)
 		local frame = _G[name]
-		if type(frame) == "table" and frame.IsShown and frame:IsShown() then
+		if not seen[name] and type(frame) == "table" and frame.IsShown and frame:IsShown() then
+			seen[name] = true
 			open[#open + 1] = name
 		end
+	end
+	for name in pairs(UIPanelWindows or {}) do
+		Consider(name)
+	end
+	for _, name in ipairs(ns.GetExtraBlockingFrames()) do
+		Consider(name)
 	end
 	table.sort(open)
 	return #open > 0 and table.concat(open, ", ") or "none"
@@ -1007,12 +969,13 @@ end
     can detect it, the live movement inputs and the state ns.GetPlayerStates
     makes of them, the pause reason, every hold RunFarmLogic checks in its
     order, each ticked ability and why it is or isn't in the cycle, and the
-    cycle as Farm Mode casts it. Opening the options panel is itself a hold, so
+    cycle as Farm Mode casts it, with the last cast it compares against and any
+    cooldown refusing the next. Opening the options panel is itself a hold, so
     a report run from here always shows it. The pause reason is printed as its
     raw locale key, never the translated string: a report pasted from a zhTW
     client has to be readable here. Read-only.
 ]]
-function ns:BuildFarmContextReport()
+local function BuildFarmContext()
 	local lines = { GetClientHeader(), "" }
 	local db = (ns.db and ns.db.profile) or {}
 	local global = (ns.db and ns.db.global) or {}
@@ -1035,14 +998,16 @@ function ns:BuildFarmContextReport()
 		tostring(tickerRunning),
 		tostring(farmIndex)
 	)
-	lines[#lines + 1] = "Movement states (toggle // your class // detectable here):"
+	-- The menu lists a class's switch only for a character who knows its spell.
+	lines[#lines + 1] = "Movement states (toggle // your class // spell known // detectable here):"
 	for _, state in ipairs({ "mounted", "travelForms", "cheetah", "pack", "ghostWolf", "foot" }) do
 		local owner = ns.MOVEMENT_STATE_CLASS[state]
 		lines[#lines + 1] = string.format(
-			"  %s: %s // %s // %s",
+			"  %s: %s // %s // %s // %s",
 			state,
 			OnOff(db[ns.MOVEMENT_STATE_TOGGLES[state]]),
 			owner and tostring(ns.IsPlayerClass(owner)) or "any class",
+			owner and tostring(ns.KnowsMovementState(state)) or "none needed",
 			tostring(ns.IsMovementStateDetectable(state))
 		)
 	end
@@ -1102,7 +1067,7 @@ function ns:BuildFarmContextReport()
 		tostring(ns.IsOptionsPanelOpen and ns.IsOptionsPanelOpen()),
 		tostring(ns.IsFarmHeldByWindow()),
 		tostring(ns.IsBlockingWindowOpen()),
-		OpenPanelWindows(),
+		OpenBlockingWindows(),
 		tostring(ns.db and ns.db.profile.farmPauseForWindows)
 	)
 	-- moving is the boolean, never the raw speed, which can be secret on WoW Forever.
@@ -1172,7 +1137,23 @@ function ns:BuildFarmContextReport()
 	end
 	if #cycle == 0 then
 		lines[#lines + 1] = string.format("  (empty: %s)", tostring(ns.GetEmptyCycleKind()))
+	else
+		-- ns.AdvanceFarmCycle steps on from the last position; ns.CastTracking refuses an ability on cooldown, the GCD included.
+		local nextId = cycle[(farmIndex % #cycle) + 1]
+		local start, duration = ns.GetSpellCooldown(nextId)
+		lines[#lines + 1] = string.format(
+			"  next: %s // cooldown: start=%s duration=%s (nil while cooldowns are secret)",
+			SpellLabel(nextId),
+			tostring(start),
+			tostring(duration)
+		)
 	end
+	lines[#lines + 1] = string.format(
+		"Active now: %s // last cast: %s, attempted %s ago (a cycle of two or more skips the last cast)",
+		SpellLabel(ns.GetActiveTrackingSpell()),
+		SpellLabel(ns.state.lastCastSpell),
+		SecondsSince(ns.state.lastTrackingCastAt)
+	)
 	lines[#lines + 1] = ""
 
 	lines[#lines + 1] = string.format(
@@ -1197,7 +1178,7 @@ end
     calls return a usable mapID and position, so this prints the actual values.
     Text is pipe-escaped so it pastes as plain words. Read-only.
 ]]
-function ns:BuildComeAndGetItContextReport()
+local function BuildComeAndGetItContext()
 	local lines = { GetClientHeader(), "" }
 	local db = (ns.db and ns.db.global) or {}
 
@@ -1212,6 +1193,12 @@ function ns:BuildComeAndGetItContextReport()
 		OnOff(db.comeAndGetIt),
 		tostring(db.comeAndGetItOutput),
 		command or string.format("unknown key, falls back to %s", ns.DEFAULT_OUTPUT_CHANNEL)
+	)
+	-- The default draft goes to /1, which reaches nobody while the player isn't in a channel numbered 1.
+	local channelID, channelName = GetChannelName(1)
+	lines[#lines + 1] = string.format(
+		"Channel /1: %s",
+		(channelID or 0) > 0 and ns.DiagnosticShownText(channelName or "?") or "(not in a channel numbered 1)"
 	)
 	-- Handover-Kit's takeover of the retired Come & Get It add-on (Features/Core.lua), recorded in global.handover.
 	local isAddOnLoaded = (C_AddOns and C_AddOns.IsAddOnLoaded) or _G.IsAddOnLoaded
@@ -1232,8 +1219,8 @@ function ns:BuildComeAndGetItContextReport()
 	lines[#lines + 1] = string.format("Mine match string = %q", tostring(L["MATCH_MINE"]))
 	lines[#lines + 1] = ""
 
-	lines[#lines + 1] = string.format("in an instance: %s (callouts suppressed)", tostring((IsInInstance())))
-	lines[#lines + 1] = string.format("in combat: %s (callouts suppressed)", tostring(InCombatLockdown()))
+	lines[#lines + 1] = string.format("in an instance: %s (true stops callouts)", tostring((IsInInstance())))
+	lines[#lines + 1] = string.format("in combat: %s (true stops callouts)", tostring(InCombatLockdown()))
 	local sinceCallout = GetTime() - ns.GetLastAnnounceTime()
 	lines[#lines + 1] = string.format(
 		"since the last callout: %s // cooldown: %ss (%s)",
@@ -1250,7 +1237,7 @@ function ns:BuildComeAndGetItContextReport()
 	lines[#lines + 1] = string.format(
 		"tooltip shown: %s // first line: %s // shows an item: %s (a bag lockbox, never called out)",
 		tostring(GameTooltip:IsShown()),
-		nodeName and (nodeName:gsub("|", "||")) or "nil",
+		ns.IsDiagnosticPlain(nodeName) and (nodeName and ns.DiagnosticShownText(nodeName) or "nil") or "<secret>",
 		tostring(itemName ~= nil or itemLink ~= nil)
 	)
 	lines[#lines + 1] = ""
@@ -1275,6 +1262,199 @@ function ns:BuildComeAndGetItContextReport()
 
 	return table.concat(lines, "\n")
 end
+
+--------------------------------------------------------------------------------
+-- Display Context
+--------------------------------------------------------------------------------
+
+-- True when Escape's list of frames to close holds the menu (Features/Minimap-Menu.lua).
+local function MenuClosesOnEscape()
+	local menuName = ADDON_NAME .. "Menu"
+	for _, name in ipairs(type(UISpecialFrames) == "table" and UISpecialFrames or {}) do
+		if name == menuName then
+			return true
+		end
+	end
+	return false
+end
+
+--[[
+    Answers "the mini-map button is gone / off-screen" and "hovering the button
+    shows nothing" reports: screen size, UI scale, the button's saved placement,
+    whether its menu loaded and is wired to the button, and the free-placement
+    icon that replaces it. Read-only.
+]]
+local function BuildDisplayContext()
+	local lines = { GetClientHeader(), "" }
+
+	local width, height = GetPhysicalScreenSize()
+	lines[#lines + 1] = string.format("Physical screen size: %s x %s", tostring(width), tostring(height))
+	lines[#lines + 1] = string.format("UIParent scale: %s", tostring(UIParent and UIParent:GetScale()))
+	lines[#lines + 1] = string.format("uiScale CVar: %s", tostring(GetCVar("uiScale")))
+
+	lines[#lines + 1] = ""
+	local LibDBIcon = LibStub("LibDBIcon-1.0")
+	local button = LibDBIcon:GetMinimapButton(ADDON_NAME)
+	-- Without the data object, login never registers a button and every repaint returns early.
+	lines[#lines + 1] = string.format("Data broker object: %s", ns.ldb and "present" or "MISSING")
+	lines[#lines + 1] = string.format("Minimap button created: %s", button and "yes" or "no")
+	-- ns:ApplyMinimapButton hides the button and the free-placement icon alike on a character with no tracking ability.
+	lines[#lines + 1] = string.format("Knows a tracking ability: %s", tostring(ns.HasTrackingAbility()))
+	if button then
+		lines[#lines + 1] = string.format(
+			"Minimap button shown: %s, visible: %s",
+			tostring(button:IsShown() and true or false),
+			tostring(button:IsVisible() and true or false)
+		)
+	end
+
+	local minimap = ns.db and ns.db.global.minimap
+	if type(minimap) == "table" then
+		lines[#lines + 1] = string.format("Minimap button hidden: %s", tostring(minimap.hide or false))
+		lines[#lines + 1] = string.format("Minimap saved angle: %s", tostring(minimap.minimapPos))
+	else
+		lines[#lines + 1] = "Minimap saved position: (none yet)"
+	end
+
+	--[[
+	    The menu opens from either launcher's hover through ns.ShowMenu, which
+	    returns early until the database is open; a TOC missing the menu's files
+	    leaves ns.ShowMenu nil and the hover does nothing.
+	]]
+	local broker = ns.ldb
+	lines[#lines + 1] = ""
+	lines[#lines + 1] = string.format(
+		"Menu loaded: %s, database open: %s",
+		type(ns.ShowMenu) == "function" and "yes" or "MISSING",
+		ns.db and "yes" or "no"
+	)
+	lines[#lines + 1] = string.format(
+		"Button hover opens menu: %s, click runs menu clicks: %s",
+		tostring(type(broker) == "table" and type(broker.OnEnter) == "function"),
+		tostring(
+			type(broker) == "table" and type(broker.OnClick) == "function" and type(ns.HandleMenuClick) == "function"
+		)
+	)
+	lines[#lines + 1] = string.format(
+		"Menu open now: %s, closes on Escape: %s",
+		tostring(type(ns.IsMenuShown) == "function" and ns.IsMenuShown() or false),
+		tostring(MenuClosesOnEscape())
+	)
+	-- More Features lists every feature that isn't a block of its own.
+	local moreFeatures = 0
+	for _, feature in ipairs(ns.FEATURES or {}) do
+		if not feature.block then
+			moreFeatures = moreFeatures + 1
+		end
+	end
+	lines[#lines + 1] = string.format("More Features rows: %d", moreFeatures)
+
+	--[[
+	    Where a dragged position lives, link by link: LibDBIcon's drag handler
+	    computes the angle with math.atan2 every frame and writes it into the
+	    button's db, which has to be the very table AceDB saves, and the raw
+	    SavedVariables value is what the client writes at logout.
+	]]
+	lines[#lines + 1] = ""
+	lines[#lines + 1] = string.format("math.atan2 present: %s", tostring(type(math.atan2) == "function"))
+	lines[#lines + 1] = string.format("LibDBIcon-1.0 minor: %s", tostring(LibStub.minors["LibDBIcon-1.0"]))
+	if button then
+		lines[#lines + 1] = string.format("Button db present: %s", tostring(button.db ~= nil))
+		lines[#lines + 1] = string.format(
+			"Button db is ns.db.global.minimap: %s",
+			tostring(button.db ~= nil and minimap ~= nil and button.db == minimap)
+		)
+		lines[#lines + 1] = string.format("Button db.minimapPos: %s", tostring(button.db and button.db.minimapPos))
+	end
+	local saved = _G[ns.SAVED_VARIABLES_NAME]
+	local savedGlobal = type(saved) == "table" and saved.global
+	local savedMinimap = type(savedGlobal) == "table" and savedGlobal.minimap
+	lines[#lines + 1] = string.format(
+		"%s.global.minimap.minimapPos: %s",
+		ns.SAVED_VARIABLES_NAME,
+		tostring(type(savedMinimap) == "table" and savedMinimap.minimapPos or nil)
+	)
+
+	-- The free-placement icon, which stands in for the mini-map button while Free Placement Mode is on.
+	lines[#lines + 1] = ""
+	local global = ns.db and ns.db.global
+	lines[#lines + 1] = string.format(
+		"freePlacement: %s // freeIconScale: %s // freeIconShape: %s",
+		tostring(global and global.freePlacement),
+		tostring(global and global.freeIconScale),
+		tostring(global and global.freeIconShape)
+	)
+	if global and type(global.freePos) == "table" then
+		lines[#lines + 1] = string.format("freePos: x=%s y=%s", tostring(global.freePos.x), tostring(global.freePos.y))
+	else
+		lines[#lines + 1] = "freePos: (none)"
+	end
+	if ns.freeFrame then
+		local x, y = ns.freeFrame:GetCenter()
+		lines[#lines + 1] = string.format(
+			"freeFrame shown: %s // scale: %s // center: %s, %s",
+			tostring(ns.freeFrame:IsShown()),
+			tostring(ns.freeFrame:GetScale()),
+			tostring(x),
+			tostring(y)
+		)
+	else
+		lines[#lines + 1] = "freeFrame: (not created)"
+	end
+	lines[#lines + 1] = string.format(
+		"hookBlizzardTracking: %s // Blizzard tracking button to take over: %s // taken over now: %s",
+		tostring(global and global.hookBlizzardTracking),
+		tostring(ns.HasBlizzardTrackingButton()),
+		tostring(ns.IsBlizzardTrackingHooked())
+	)
+	lines[#lines + 1] = string.format(
+		"minimap zoom: %d of %d // farmZoomOut: %s",
+		Minimap:GetZoom(),
+		Minimap:GetZoomLevels() - 1,
+		tostring(global and global.farmZoomOut)
+	)
+
+	return table.concat(lines, "\n")
+end
+
+--------------------------------------------------------------------------------
+-- Settings Reports
+--------------------------------------------------------------------------------
+
+-- Message-Length-Come-and-Get-It.lua adds the Localization tab's report to the same table.
+ns.DIAGNOSTIC_REPORTS_OWN = ns.DIAGNOSTIC_REPORTS_OWN or {}
+ns.DIAGNOSTIC_REPORTS_OWN.settings = {
+	{
+		id = "player",
+		title = "Player & Spell Context",
+		description = "Shows your character and profile, which tracking, form and movement spells it knows, and what the game says is being tracked right now.",
+		build = BuildPlayerContext,
+	},
+	{
+		id = "persistent",
+		title = "Persistent Tracking Context",
+		description = "Shows the ability Persistent Tracking keeps up and why, every check that can hold its recast, any recast still waiting, where Target Tracking stands on your current target, and its key.",
+		build = BuildPersistentContext,
+	},
+	{
+		id = "farm",
+		title = "Farm Mode Context",
+		description = "Shows Farm Mode's settings, what it sees you doing, why it is paused, whether its timer runs, whether it is holding your sound effects off, the cycle it would cast, and your Farm Mode keys.",
+		build = BuildFarmContext,
+	},
+	{
+		id = "cgi",
+		title = "Come & Get It Context",
+		description = "Shows Come & Get It's settings, whether the old Come & Get It add-on was taken over, what it matches, every check that can stop a callout, and the map position it would announce.",
+		build = BuildComeAndGetItContext,
+	},
+	{
+		id = "display",
+		title = "Display Context",
+		description = "Shows your screen size, UI scale, the mini-map button's saved position, whether its menu can open, the free-placement icon and the mini-map zoom.",
+		build = BuildDisplayContext,
+	},
+}
 
 --------------------------------------------------------------------------------
 -- Name Lookups
@@ -1449,10 +1629,9 @@ end
 --------------------------------------------------------------------------------
 
 --[[
-    One entry per data file, and one report row per entry on the Data tab
-    (Diagnostics/Options-Diagnostics.lua). Each entry's label is the table-name
-    part of its file name, so ns.DataSourceFileName can name the file this
-    client's folder built. Each source names the static table on ns and its kind:
+    One entry per data file, and one report row per entry on the kit's Data tab.
+    Each entry's label is the table-name part of its file name, so
+    ns.DataSourceFileName can name the file this client's folder built. Each source names the static table on ns and its kind:
     "spell", "item", or "other" for ids no client API looks up, which print a row
     count instead of rows. Ids are reached through rowId(key, row) over the table's
     pairs. dataColumns carries the shipped row's own values as { header,
