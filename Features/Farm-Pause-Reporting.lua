@@ -36,6 +36,11 @@ local EXTRA_BLOCKING_FRAMES = {
 	"StaticPopup1",
 }
 
+-- Read-only, for Diagnostics' Farm Mode Context, which names the window holding the cycle.
+function ns.GetExtraBlockingFrames()
+	return EXTRA_BLOCKING_FRAMES
+end
+
 --[[
     True while any full window is on screen — merchant, mailbox, auction house,
     quest, gossip, bank, trade, the game menu, Blizzard's options. Farm Mode holds
@@ -66,9 +71,9 @@ function ns.IsBlockingWindowOpen()
 end
 
 --[[
-    True while an open window holds Farm Mode: never with Pause While a Window
-    Is Open switched off, for a player who keeps the world map open, say on a
-    second monitor. The options window holds Farm Mode either way, on its own.
+    True while an open window holds Farm Mode: never while Safety Conditionals'
+    While a Window Is Open is on, for a player who keeps the world map open, say
+    on a second monitor. The options window holds Farm Mode either way, on its own.
 ]]
 function ns.IsFarmHeldByWindow()
 	if not ns.db or not ns.db.profile.farmPauseForWindows then

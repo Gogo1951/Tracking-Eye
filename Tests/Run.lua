@@ -18,13 +18,17 @@ local MESSAGE_NAMES = {
 }
 
 local ns = {
-	L = { MATCH_HERB = "Herbalism", MATCH_MINE = "Mining" },
+	L = { ADDON_TITLE = "Tracking Eye", MATCH_HERB = "Herbalism", MATCH_MINE = "Mining" },
 	OUTPUT_CHANNELS = {},
 	ANNOUNCE_COOLDOWN = 5,
 	ERROR_STRING_LOCKED_CHEST = "ERR_ITEM_LOCKED",
 	SAMPLE_HERB_ITEM_ID = SAMPLE_HERB_ID,
-	TRACKING_IDS = {},
-	ADDON_TITLE = "Tracking Eye",
+	-- What Diagnostics/Manifests.lua reads as it loads.
+	SPELLS = {},
+	TRACKING_SPELLS = {},
+	MOVEMENT_BUFF_SPELLS = {},
+	FARM_ABILITY_CLASSES = {},
+	CLASS_STATE_ORDER = {},
 }
 
 -- Stubs for the WoW globals these tests reach; everything else falls through to Lua's own globals.
@@ -34,7 +38,9 @@ local sandbox = setmetatable({
 			NotifyChange = function() end,
 		}
 	end,
+	C_Item = {},
 	C_Map = {},
+	C_QuestLog = {},
 	C_Spell = {},
 	GetTime = function()
 		return 0
@@ -46,8 +52,9 @@ local sandbox = setmetatable({
 
 for _, path in ipairs({
 	"Features/Come-and-Get-It.lua",
-	"Diagnostics/Diagnostics-Core.lua",
-	"Diagnostics/Event-Log.lua",
+	"Diagnostics/Diagnostics-Kit.lua",
+	"Diagnostics/Manifests.lua",
+	"Diagnostics/Message-Length-Come-and-Get-It.lua",
 }) do
 	-- Lua 5.1 has no environment argument to loadfile, so the sandbox is set afterwards.
 	local chunk = assert(loadfile(path, "t", sandbox))

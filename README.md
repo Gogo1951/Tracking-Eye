@@ -21,14 +21,15 @@ Mini-map tracking menu and auto switcher for herb and ore gathering. Cycles Find
 
 * **Every Tracking Ability, One Menu** // Herbs, ore, fish, treasure, beasts, and the rest, one click from your mini-map.
 * **It Comes Back** // Die, shapeshift, or zone, and your tracking turns right back on.
-* **Right Tracking, Right Moment** // Grab a fishing pole and Find Fish takes over. Druids in Cat Form and Hunters in battlegrounds can have Track Humanoids step in too.
+* **Gone Fishing** // Grab a fishing pole and Find Fish takes over until you put it away (not in Classic or Season of Discovery).
+* **Eyes on the Enemy** // Druids in Cat Form and Hunters in battlegrounds can have Track Humanoids step in.
 * **Your Call** // Pick which swaps you want, or switch it off entirely.
 
 ### Automatic Target Tracking
 
 <img width="800" alt="README-Infographic-Automatic-Target-Tracking" src="https://github.com/user-attachments/assets/f0a3b97a-64ae-4206-b2fe-04149bdae2ee" />
 
-* **Kill Quests, Done Faster** // Target a creature and the rest of its kind lights up on your mini-map.
+* **Kill Quests, Done Faster** // Target a creature and the rest of its kind lights up on your mini-map. A Hunter's best friend, after the pet.
 * **Off Until You Want It** // Starts off. Turn it on in the options whenever you're ready.
 
 ### Come & Get It
@@ -39,11 +40,11 @@ Mini-map tracking menu and auto switcher for herb and ore gathering. Cycles Find
 * **Nothing Goes Out by Accident** // It only writes the line. You press Enter to send it.
 * **Your Channel** // Send it to Local, Guild, Party, Say, or Yell, or switch it off.
 
-> Sample Messages
+Sample Messages
 
-> **Right-Click a Vein You Can't Mine, Local (/1):** Hey Miners! Rich Thorium Vein at 25, 54 in Eastern Plaguelands.
+**Right-Click a Vein You Can't Mine, Local (/1):** Hey Miners! Rich Thorium Vein at 25, 54 in Eastern Plaguelands.
 
-> **Right-Click a Locked Chest, Local (/1):** Hey Rogues! Large Iron Bound Chest at 38, 49 in Stranglethorn Vale.
+**Right-Click a Locked Chest, Local (/1):** Hey Rogues! Large Iron Bound Chest at 38, 49 in Stranglethorn Vale.
 
 ## Setup
 
@@ -59,9 +60,10 @@ Mini-map tracking menu and auto switcher for herb and ore gathering. Cycles Find
 
 | Action | Result |
 |---|---|
-| Hover or Left-Click | Opens the mini-map menu |
+| Left-Click, or rest your cursor on it | Opens the mini-map menu |
+| Right-Click | Clears your tracking |
 
-The menu shows every feature and whether it's on, with a Toggle under each, your tracking abilities one click away, and why Farm Mode is paused. It's all plain clicks, so it works with a controller too.
+Pick your tracking, switch features on or off, and see why Farm Mode is paused, all from one menu. It's all plain clicks, so it works with a controller too.
 
 ### Good to Know
 

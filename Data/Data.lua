@@ -93,12 +93,13 @@ ns.FARM_ABILITY_CLASSES = {
 	{ source = "Paladin", class = "PALADIN" },
 }
 
--- Class colors as hex, like the palette: every class through Wrath, the same table in every add-on.
+-- Class colors as hex, like the palette: every class through Mists, the same table in every add-on.
 ns.CLASS_COLORS = {
 	DEATHKNIGHT = "C41E3A",
 	DRUID = "FF7C0A",
 	HUNTER = "AAD372",
 	MAGE = "3FC7EB",
+	MONK = "00FF98",
 	PALADIN = "F48CBA",
 	PRIEST = "FFFFFF",
 	ROGUE = "FFF468",

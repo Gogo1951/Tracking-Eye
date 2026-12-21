@@ -28,9 +28,10 @@ local _, ns = ...
     The timers are not the only way back. Sound_EnableSFX persists across
     sessions, so a mute whose timer dies with the UI would leave the player with
     sound effects off and nothing to connect it to. ns.RestoreCycleSoundNow
-    restores unconditionally from two teardown points: the PLAYER_LOGOUT handler
-    in Core.lua (which covers /reload as well as logout) and the muteCycleSound
-    toggle's set handler when the player switches the option off.
+    restores unconditionally from three teardown points: the PLAYER_LOGOUT handler
+    in Core.lua (which covers /reload as well as logout), and the muteCycleSound
+    toggle's set handler and the mini-map menu's row for it (Minimap-Menu.lua),
+    each when the player switches the option off.
 ]]
 local muteGeneration = 0
 local mutedValue = nil

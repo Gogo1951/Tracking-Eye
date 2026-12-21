@@ -180,9 +180,9 @@ TryRecastPersistent = function()
 
 	--[[
         Same cast hygiene as the farm ticker: never burn a GCD while
-        dead, stealthed, mid-cast, or in combat (a druid powershifting
-        in combat fires UPDATE_SHAPESHIFT_FORM constantly). Temporary
-        state, so retry.
+        dead, on a flight path, stealthed, mid-cast, or in combat (a
+        druid powershifting in combat fires UPDATE_SHAPESHIFT_FORM
+        constantly). Temporary state, so retry.
     ]]
 	if not ns.CanCast() then
 		ScheduleRecast(RECAST_DEBOUNCE_SECONDS)

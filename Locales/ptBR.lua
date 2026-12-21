@@ -91,7 +91,6 @@ L["MENU_OFF"] = "Desligado"
 L["MENU_PERSISTENT_DESCRIPTION"] =
 	"Traz o seu rastreamento de volta depois que você morre, muda de forma ou troca de zona."
 L["MENU_FARM_DESCRIPTION"] = "Alterna suas habilidades de rastreamento enquanto você viaja."
-L["MENU_FARM_PAUSED_REASON"] = "Motivo da pausa: %s"
 L["MENU_TARGET_DESCRIPTION"] = "Rastreia a espécie de qualquer criatura que você tenha como alvo."
 L["MENU_TARGET_NOTE"] = "Pode não funcionar em todas as instâncias."
 L["MENU_TOGGLE"] = "Alternar"

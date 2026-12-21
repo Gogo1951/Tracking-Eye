@@ -308,8 +308,9 @@ end
     with no legacy fallback, since every supported client ships it (COMPATIBILITY).
 
     While auras are secret the last readable scan stands in: forms rarely change
-    mid-fight, Farm Mode is paused for combat anyway, and the first scan after the
-    restriction lifts refreshes it.
+    mid-fight, and the first scan after the restriction lifts refreshes it. Farm
+    Mode is paused for combat unless Safety Conditionals' In Combat is on, and
+    then it runs on that last readable scan.
 ]]
 local lastIsCat, lastTravelForm, lastCheetah, lastPack, lastGhostWolf = false, false, false, false, false
 
@@ -452,11 +453,13 @@ end
     cast ends a channel (ns.IsPlayerCasting counts one), a spell cast closes an
     open loot window, so a cycle tick mid-loot can lose the node that was just
     gathered, and casting while the cursor holds an item or spell discards what
-    is on the cursor. All are momentary, and every caller retries.
+    is on the cursor. A flight path refuses too, so nothing casts mid-flight. All
+    are temporary, and every caller retries, on a flight until the player lands.
 ]]
 function ns.CanCast()
 	return not (
 		UnitIsDeadOrGhost("player")
+		or UnitOnTaxi("player")
 		or IsStealthed()
 		or ns.IsPlayerCasting()
 		or UnitAffectingCombat("player")
@@ -468,8 +471,10 @@ end
 --[[
     ns.CanCast for Farm Mode's cycle, its key binding included: the same
     all-clear, except combat holds it only while Safety Conditionals' In Combat
-    is off, and stealth only while its While Stealthed is off. Every other
-    automatic cast keeps ns.CanCast.
+    is off, and stealth only while its While Stealthed is off. It has no flight
+    check: the cycle never runs on a flight path (ns.GetPlayerStates), so only the
+    player's own key press reaches it there. Every other automatic cast keeps
+    ns.CanCast.
 ]]
 function ns.CanFarmCast()
 	local profile = ns.db and ns.db.profile
